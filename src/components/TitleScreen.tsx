@@ -1,0 +1,96 @@
+import React from 'react';
+import { HERO_PRESETS } from '../game/data';
+import { ClayAvatar } from './ClayAvatar';
+
+interface TitleScreenProps {
+  onStartNew: () => void;
+  onOpenEncyclopedia: () => void;
+}
+
+export const TitleScreen: React.FC<TitleScreenProps> = ({
+  onStartNew,
+  onOpenEncyclopedia,
+}) => {
+  return (
+    <main
+      className="game-stage"
+      style={{
+        justifyContent: 'center',
+        alignItems: 'center',
+        textAlign: 'center',
+        paddingBlock: '2rem',
+      }}
+    >
+      <div className="clay-card" style={{ maxWidth: 680, width: '100%', padding: '2.25rem 1.75rem' }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            gap: '0.75rem',
+            marginBottom: '1.25rem',
+            flexWrap: 'wrap',
+          }}
+        >
+          {HERO_PRESETS.map((hero, idx) => (
+            <div
+              key={hero.id}
+              className="float-slow"
+              style={{ animationDelay: `${idx * 0.35}s` }}
+            >
+              <ClayAvatar
+                id={hero.id}
+                name={hero.defaultName}
+                size={84}
+                avatarUrl={hero.avatarUrl}
+              />
+            </div>
+          ))}
+        </div>
+
+        <p className="clay-pill" style={{ margin: '0 auto 0.75rem' }}>
+          🗳️ 國小民主素養 × 3D 黏土城市模擬遊戲
+        </p>
+
+        <h1
+          style={{
+            fontSize: 'clamp(2rem, 1.4rem + 2.5vw, 3.1rem)',
+            fontWeight: 900,
+            color: 'var(--text-cocoa)',
+            marginBottom: '0.65rem',
+          }}
+        >
+          小小市長大作戰
+        </h1>
+
+        <p
+          style={{
+            fontSize: '1.08rem',
+            color: 'var(--text-muted)',
+            maxWidth: 520,
+            margin: '0 auto 1.65rem',
+          }}
+        >
+          歡迎來到「寶島幸福市」！從抽號次、發競選面紙、開宣傳車掃街、廟口開講，到進投票所秘密投票與即時唱票開票，一起體驗臺灣最道地的民主選戰吧！
+        </p>
+
+        <div style={{ display: 'flex', gap: '0.85rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="clay-btn clay-btn--orange"
+            style={{ fontSize: '1.2rem', padding: '0.9rem 2.2rem' }}
+            onClick={onStartNew}
+          >
+            🚀 登記參選！開始遊戲
+          </button>
+          <button
+            type="button"
+            className="clay-btn clay-btn--yellow"
+            onClick={onOpenEncyclopedia}
+          >
+            📖 先看《臺灣選舉小百科》
+          </button>
+        </div>
+      </div>
+    </main>
+  );
+};
