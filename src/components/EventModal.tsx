@@ -97,9 +97,66 @@ export const EventModal: React.FC<EventModalProps> = ({ event, onResolve }) => {
               boxShadow: 'inset 0 2px 6px rgba(0,0,0,0.06)',
             }}
           >
-            <p style={{ margin: '0 0 0.85rem', fontWeight: 700 }}>{selectedChoice.feedback}</p>
+            <p style={{ margin: '0 0 0.65rem', fontWeight: 700 }}>{selectedChoice.feedback}</p>
+            {(() => {
+              const d = selectedChoice.delta;
+              const approvalDelta = Math.round(
+                (d.family ?? 0) * 0.36 + (d.elder ?? 0) * 0.34 + (d.youth ?? 0) * 0.3
+              );
+              const chips: Array<{ label: string; positive: boolean }> = [];
+              if (approvalDelta !== 0) {
+                chips.push({
+                  label: `📊 支持度 ${approvalDelta > 0 ? '+' : ''}${approvalDelta}%`,
+                  positive: approvalDelta > 0,
+                });
+              }
+              if (d.integrity) {
+                chips.push({
+                  label: `⭐ 誠信 ${d.integrity > 0 ? '+' : ''}${d.integrity}`,
+                  positive: d.integrity > 0,
+                });
+              }
+              if (d.money) {
+                chips.push({
+                  label: `💰 經費 ${d.money > 0 ? '+' : '-'}$${Math.abs(d.money).toLocaleString()}`,
+                  positive: d.money > 0,
+                });
+              }
+              if (d.energy) {
+                chips.push({
+                  label: `⚡ 活力 ${d.energy > 0 ? '+' : ''}${d.energy}`,
+                  positive: d.energy > 0,
+                });
+              }
+              if (chips.length === 0) return null;
+              return (
+                <div
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: '0.45rem',
+                    marginBottom: '0.85rem',
+                  }}
+                >
+                  {chips.map((chip) => (
+                    <span
+                      key={chip.label}
+                      className="stat-chip"
+                      style={{
+                        fontSize: '0.84rem',
+                        background: chip.positive ? '#e8f9ee' : '#ffe8e8',
+                        color: chip.positive ? '#1f703d' : '#a82026',
+                      }}
+                    >
+                      {chip.label}
+                    </span>
+                  ))}
+                </div>
+              );
+            })()}
             <button
               type="button"
+              autoFocus
               className="clay-btn clay-btn--green"
               onClick={() => {
                 sfx.pop();

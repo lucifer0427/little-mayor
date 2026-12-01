@@ -1,5 +1,5 @@
 import React from 'react';
-import { HERO_PRESETS } from '../game/data';
+import { ENCYCLOPEDIA_ENTRIES, HERO_PRESETS } from '../game/data';
 import { calculateApproval } from '../game/engine';
 import type { GameState } from '../game/types';
 import { ClayAvatar } from './ClayAvatar';
@@ -43,7 +43,7 @@ export const HudBar: React.FC<HudBarProps> = ({
             </strong>
           </div>
           <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)', fontWeight: 700 }}>
-            第 {state.day} / {state.maxDays} 天・剩餘行動 ⚡ {state.ap}/{state.maxAp}
+            第 {state.day} / {state.maxDays} 天・🎯 行動 {state.ap}/{state.maxAp}
           </div>
         </div>
       </div>
@@ -78,7 +78,7 @@ export const HudBar: React.FC<HudBarProps> = ({
           style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }}
           onClick={onOpenEncyclopedia}
         >
-          📖 選舉小百科 ({state.unlockedEncyclopedia.length}/8)
+          📖 選舉小百科 ({state.unlockedEncyclopedia.length}/{ENCYCLOPEDIA_ENTRIES.length})
         </button>
         <button
           type="button"

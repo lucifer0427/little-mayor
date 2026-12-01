@@ -4,6 +4,7 @@ import type {
   HeroPreset,
   LandmarkInfo,
   PolicyItem,
+  RivalAction,
   RivalCandidate,
 } from './types';
 
@@ -62,6 +63,11 @@ export const INITIAL_RIVALS: RivalCandidate[] = [
     avatarUrl: `${assetBase}/rival-bun.jpg`,
     slogan: '每天一顆熱騰騰肉包，大家吃飽飽！',
     approval: 32,
+    policies: [
+      '長輩共餐食堂：每天都有熱騰騰的營養午餐',
+      '傳統市場整潔補助：市場地板乾爽好逛不滑倒',
+      '社區免費巡迴小巴：阿公阿嬤出門買菜免煩惱',
+    ],
   },
   {
     id: 'rival-rule',
@@ -71,8 +77,70 @@ export const INITIAL_RIVALS: RivalCandidate[] = [
     avatarUrl: `${assetBase}/rival-rule.jpg`,
     slogan: '準時排隊有禮貌，城市整齊一百分！',
     approval: 31,
+    policies: [
+      '校園通學步道改善：上學放學都有安全專屬步道',
+      '圖書館延長開放：假日也能安心看繪本寫作業',
+      '公園安全無障礙設施：輪椅與推車都能自在散步',
+    ],
   },
 ];
+
+export const RIVAL_CAMPAIGN_ACTIONS: Record<string, RivalAction[]> = {
+  'rival-bun': [
+    {
+      headline: '饅頭伯在早市發熱騰騰的手工包子，鄉親讚不絕口',
+      minDelta: 2,
+      maxDelta: 5,
+    },
+    {
+      headline: '饅頭伯去里民中心跟阿公阿嬤泡茶聊天聽心聲',
+      minDelta: 1,
+      maxDelta: 4,
+    },
+    {
+      headline: '饅頭伯戴著斗笠走訪傳統市場，幫攤商加油打氣',
+      minDelta: 2,
+      maxDelta: 4,
+    },
+    {
+      headline: '饅頭伯舉辦社區懷舊電影夜，街坊鄰居熱鬧相聚',
+      minDelta: 1,
+      maxDelta: 5,
+    },
+    {
+      headline: '饅頭伯在廟口宣布傳統市場整潔補助方案',
+      minDelta: 2,
+      maxDelta: 4,
+    },
+  ],
+  'rival-rule': [
+    {
+      headline: '規矩姊開記者會發表校園通學步道改善政見',
+      minDelta: 2,
+      maxDelta: 5,
+    },
+    {
+      headline: '規矩姊到捷運站口九十度鞠躬向通勤族拜票',
+      minDelta: 2,
+      maxDelta: 4,
+    },
+    {
+      headline: '規矩姊在市立圖書館前舉辦親子說故事見面會',
+      minDelta: 1,
+      maxDelta: 5,
+    },
+    {
+      headline: '規矩姊戴著安全帽實地會勘公園無障礙坡道',
+      minDelta: 2,
+      maxDelta: 4,
+    },
+    {
+      headline: '規矩姊在網路直播用圖表說明市政預算分配',
+      minDelta: 1,
+      maxDelta: 4,
+    },
+  ],
+};
 
 export const POLICY_ITEMS: PolicyItem[] = [
   {
@@ -282,6 +350,48 @@ export const LANDMARK_EVENTS: Record<
         },
       ],
     },
+    {
+      id: 'school-lunch-2',
+      title: '幸福國小校門口：營養午餐大調查',
+      badge: '校園食安',
+      description:
+        '五年級的小朋友圍過來問：「市長候選人！我們希望營養午餐能多一點在地新鮮蔬果，少一點油炸食物，你支持嗎？」',
+      choices: [
+        {
+          id: 's2-a',
+          label: '推動「週一無肉日＋在地小農食材」，公開每天午餐菜單！',
+          feedback: '營養師與家長會都豎起大拇指：「健康又透明！」',
+          delta: { family: 8, elder: 3, integrity: 3 },
+        },
+        {
+          id: 's2-b',
+          label: '承諾每天午餐都加送一盒炸雞塊與珍珠奶茶！',
+          feedback: '小朋友雖然尖叫歡呼，但家長擔心孩子健康亮紅燈…',
+          delta: { family: -4, youth: 2, integrity: -2 },
+        },
+      ],
+    },
+    {
+      id: 'school-crosswalk-3',
+      title: '幸福國小校門口：雨天撐傘好危險',
+      badge: '通學安全',
+      description:
+        '志工爸爸指著校門口積水的人行道說：「下雨天車子經過會濺起水花，小朋友撐傘走這條路好危險！」',
+      choices: [
+        {
+          id: 's3-a',
+          label: '優先重鋪透水人行道、加裝反光導護燈與避雨棚！',
+          feedback: '導護志工感動地說：「這樣孩子上下學安全多了！」',
+          delta: { family: 9, youth: 4, integrity: 2 },
+        },
+        {
+          id: 's3-b',
+          label: '建議大家下雨天乾脆全部改搭計程車上學。',
+          feedback: '家長苦笑說這不切實際，交通反而會更塞車。',
+          delta: { family: -2, elder: 1 },
+        },
+      ],
+    },
   ],
   tv: [
     {
@@ -296,12 +406,36 @@ export const LANDMARK_EVENTS: Record<
           label: '誠實說明預算有限，先從長輩與學生優惠開始分階段推動！',
           feedback: '觀眾大讚你有責任感又誠實，不亂開空頭支票！',
           delta: { youth: 8, family: 5, integrity: 5 },
+          unlockEncyclopediaId: 'debate',
         },
         {
           id: 'tv1-b',
           label: '不甘示弱喊出「那我加碼送全市民免費腳踏車！」',
           feedback: '現場雖然驚呼連連，但大家事後懷疑錢從哪裡來…',
           delta: { elder: 2, integrity: -6 },
+          unlockEncyclopediaId: 'debate',
+        },
+      ],
+    },
+    {
+      id: 'tv-factcheck-2',
+      title: '市民電視台：兒童公民提問時間',
+      badge: '電視直播',
+      description:
+        '小學生代表上台發問：「如果當選市長後，發現原本的政見做不到，你會怎麼跟市民交代？」',
+      choices: [
+        {
+          id: 'tv2-a',
+          label: '承諾每季在官網公開政見進度，遇到困難就開公聽會討論修正！',
+          feedback: '全場掌聲不斷，展現負責任的民主態度！',
+          delta: { youth: 7, family: 6, integrity: 6 },
+          unlockEncyclopediaId: 'debate',
+        },
+        {
+          id: 'tv2-b',
+          label: '笑著把麥克風遞給別人，說「到時候再說啦！」',
+          feedback: '觀眾覺得你迴避問題，信任感稍微下降了。',
+          delta: { youth: -3, integrity: -5 },
         },
       ],
     },
@@ -328,6 +462,27 @@ export const LANDMARK_EVENTS: Record<
         },
       ],
     },
+    {
+      id: 'station-accessible-2',
+      title: '幸福車站廣場：推嬰兒車的媽媽',
+      badge: '無障礙交通',
+      description:
+        '推著雙胞胎嬰兒車的媽媽氣喘吁吁地說：「車站電梯只有一台，每次都要等好久，連輪椅伯伯也要排隊！」',
+      choices: [
+        {
+          id: 'st2-a',
+          label: '編列預算增設無障礙電梯，並畫設清楚的優先搭乘標誌！',
+          feedback: '媽媽與長輩們都鬆了一口氣，直呼好感心！',
+          delta: { family: 8, elder: 6, youth: 3, integrity: 2 },
+        },
+        {
+          id: 'st2-b',
+          label: '貼一張「請大家多多體諒」的海報在電梯旁。',
+          feedback: '大家覺得只貼海報沒辦法真正解決電梯不足的問題。',
+          delta: { family: 1, youth: -2 },
+        },
+      ],
+    },
   ],
   nightmarket: [
     {
@@ -349,6 +504,27 @@ export const LANDMARK_EVENTS: Record<
           feedback: '小心！請選民吃喝超過規定金額會有「疑似賄選」疑慮喔！',
           delta: { elder: 2, integrity: -10, money: -1500 },
           unlockEncyclopediaId: 'antibuy',
+        },
+      ],
+    },
+    {
+      id: 'nightmarket-eco-2',
+      title: '寶島觀光夜市：人車爭道怎麼辦？',
+      badge: '夜市安全',
+      description:
+        '週末夜市人擠人，偶爾還會有摩托車騎進來按喇叭，牽著小朋友的爸爸皺眉問：「能不能讓大家安心逛夜市？」',
+      choices: [
+        {
+          id: 'nm2-a',
+          label: '規劃「夜間徒步區時段」，並在巷口設置免費機車停車場！',
+          feedback: '逛街民眾和攤商都拍手叫好：「安全又好逛，生意一定更好！」',
+          delta: { family: 8, youth: 6, elder: 4, integrity: 3 },
+        },
+        {
+          id: 'nm2-b',
+          label: '叫大家走路靠邊一點就好，不用特別管制。',
+          feedback: '爸媽們還是有點擔心孩子的安全，反應平平。',
+          delta: { family: -2, elder: 2 },
         },
       ],
     },
@@ -456,6 +632,74 @@ export const DAILY_RANDOM_EVENTS: ElectionEvent[] = [
         label: '感謝阿姨！依法開立正式收據並公開記帳明細。',
         feedback: '透明公開的競選經費管理，讓團隊更有力量繼續衝刺！',
         delta: { money: 3000, integrity: 4, elder: 3 },
+        unlockEncyclopediaId: 'deposit',
+      },
+    ],
+  },
+  {
+    id: 'evt-debate',
+    title: '社區小小辯論會邀請',
+    badge: '政見交流',
+    description:
+      '幸福里里長邀請三位候選人一起參加「社區政見發表會」，讓小朋友也能舉手提問。規矩姊已經準備好簡報了，你要怎麼準備？',
+    choices: [
+      {
+        id: 'debate-prep',
+        label: '用大字圖卡搭配生活實例，誠懇回答每位小朋友與長輩的問題！',
+        feedback: '大家聽得懂又覺得很真誠，現場掌聲如雷！',
+        delta: { family: 7, elder: 5, youth: 5, integrity: 4 },
+        unlockEncyclopediaId: 'debate',
+      },
+      {
+        id: 'debate-attack',
+        label: '花時間批評饅頭伯跟規矩姊的缺點，搶走麥克風！',
+        feedback: '一直攻擊對手讓觀眾覺得沒風度，效果反而打折。',
+        delta: { family: -3, youth: -4, integrity: -6 },
+        unlockEncyclopediaId: 'debate',
+      },
+    ],
+  },
+  {
+    id: 'evt-garbage',
+    title: '垃圾車音樂響起！街頭巧遇里長',
+    badge: '街頭互動',
+    description:
+      '傍晚《給愛麗絲》音樂響起，大家紛紛提著垃圾袋出來倒垃圾。里長伯笑著問：「其實很多巷子清理水溝是里長和市府一起合作的，你知道怎麼分工嗎？」',
+    choices: [
+      {
+        id: 'garbage-team',
+        label: '承諾建立「市長＋里長即時通報群組」，清溝修路更快完成！',
+        feedback: '里長伯與倒垃圾的鄰居都讚賞你懂基層合作！',
+        delta: { elder: 7, family: 4, integrity: 3 },
+        unlockEncyclopediaId: 'borough',
+      },
+      {
+        id: 'garbage-loud',
+        label: '拿大聲公蓋過垃圾車音樂拼命喊凍蒜！',
+        feedback: '太吵啦！大家忙著追垃圾車，反而覺得有點困擾。',
+        delta: { elder: -3, youth: -2, integrity: -2 },
+        unlockEncyclopediaId: 'borough',
+      },
+    ],
+  },
+  {
+    id: 'evt-typhoon',
+    title: '豪雨警報！社區防災總動員',
+    badge: '防災應變',
+    description:
+      '氣象署發布大雨特報，低窪巷道有點小積水。這時候距離投票日越來越近，你要把時間花在哪裡？',
+    choices: [
+      {
+        id: 'typhoon-help',
+        label: '暫停造勢，先和志工一起發送沙包並協助獨居長輩檢查門窗！',
+        feedback: '把市民安全放第一名，全城居民都對你刮目相看！',
+        delta: { elder: 8, family: 7, youth: 4, energy: -8, integrity: 8 },
+      },
+      {
+        id: 'typhoon-rally',
+        label: '照常搭舞台放煙火造勢，不能輸給其他候選人！',
+        feedback: '大雨天放煙火又吵又危險，市民覺得你太不體貼了。',
+        delta: { family: -6, youth: -5, money: -2000, integrity: -8 },
       },
     ],
   },
@@ -525,5 +769,29 @@ export const ENCYCLOPEDIA_ENTRIES: EncyclopediaEntry[] = [
     summary: '「1 號一票！2 號一票！」大聲唸出來才公平！',
     detail:
       '開票時，工作人員必須把每張選票高舉展示並大聲唱票，開放民眾在旁觀看監票，確保結果公開透明。選舉有輸有贏，當選的人要認真服務，落選的人也要展現風度祝福並繼續監督市政！',
+  },
+  {
+    id: 'debate',
+    title: '公辦政見發表會',
+    icon: '🎤',
+    summary: '三位候選人輪流上台說清楚自己的計畫！',
+    detail:
+      '由選委會主辦的政見發表會，每位候選人都有相同的發言時間，公平向市民說明市政藍圖並接受檢驗。透過電視與網路轉播，讓大家比較誰的政見最可行！',
+  },
+  {
+    id: 'deposit',
+    title: '候選人保證金與選舉補助款',
+    icon: '💰',
+    summary: '參選為什麼要先繳保證金？政治獻金又怎麼管？',
+    detail:
+      '候選人登記時要繳交一筆保證金，得票達到規定門檻才會退還，避免隨便參選浪費社會資源；所有支持者的合法捐款（政治獻金）也必須開立收據並公開申報喔！',
+  },
+  {
+    id: 'borough',
+    title: '里長與市長的分工',
+    icon: '🏘️',
+    summary: '市長管全城大事，里長是最懂巷口鄰居的好幫手！',
+    detail:
+      '市長負責全市交通、學校、公園與防災等大建設；里長則像社區大家長，負責照顧獨居長輩、通報路燈故障與水溝清理。兩者合作，城市才會幸福又宜居！',
   },
 ];

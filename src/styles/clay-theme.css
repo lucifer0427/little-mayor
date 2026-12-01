@@ -356,10 +356,154 @@ dialog::backdrop {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .float-slow {
+  .float-slow,
+  .confetti-piece {
     animation: none;
   }
   .clay-btn {
     transition: none;
+  }
+}
+
+/* Global Persistent Mute Button & Floating Toast */
+.global-mute-btn {
+  position: fixed;
+  top: 0.85rem;
+  right: 0.95rem;
+  z-index: 60;
+  padding: 0.45rem 0.85rem;
+  font-size: 1rem;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.floating-toast {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 70;
+  pointer-events: none;
+  max-width: min(92dvw, 520px);
+  width: max-content;
+  padding: 0.65rem 1.15rem;
+  background: #fff3de;
+  font-weight: 800;
+  text-align: center;
+  border: 2px solid #ffd15c;
+}
+
+.onboarding-banner {
+  background: linear-gradient(135deg, #fff8e6 0%, #ffefd6 100%);
+  border: 2px solid #ffd15c;
+  padding: 0.85rem 1.1rem;
+}
+
+/* Responsive Ballot Row in VotingBooth */
+.ballot-row {
+  display: grid;
+  grid-template-columns: 56px 52px minmax(0, 1fr) 84px;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 14px;
+  border: 2px solid #e2d1bc;
+  text-align: left;
+}
+
+.ballot-num {
+  font-weight: 900;
+  font-size: 1.15rem;
+}
+
+.ballot-name {
+  font-weight: 800;
+  font-size: 1.08rem;
+  overflow-wrap: anywhere;
+}
+
+.ballot-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ballot-stamp {
+  height: 44px;
+  border: 2px dashed #bca893;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 1.45rem;
+  color: #d9363e;
+}
+
+@media (max-width: 420px) {
+  .ballot-row {
+    grid-template-columns: 36px 38px minmax(0, 1fr) 54px;
+    gap: 0.3rem;
+    padding: 0.45rem 0.45rem;
+    font-size: 0.9rem;
+  }
+
+  .ballot-num {
+    font-size: 0.95rem;
+  }
+
+  .ballot-name {
+    font-size: 0.92rem;
+  }
+
+  .ballot-stamp {
+    font-size: 1.15rem;
+  }
+}
+
+/* Celebratory Confetti on Win */
+@keyframes confettiFall {
+  0% {
+    transform: translateY(-20px) rotate(0deg);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(340px) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+.confetti-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -12px;
+  width: 10px;
+  height: 16px;
+  border-radius: 3px;
+  animation: confettiFall 2.8s ease-in infinite;
+}
+
+/* Print Styles for Result Certificate */
+@media print {
+  .no-print,
+  .global-mute-btn,
+  .floating-toast {
+    display: none !important;
+  }
+
+  .app-shell {
+    background: #fff !important;
+    min-height: auto;
+  }
+
+  .certificate-card {
+    box-shadow: none !important;
+    max-width: 100% !important;
+    border: 4px solid #e0a619 !important;
+    break-inside: avoid;
   }
 }

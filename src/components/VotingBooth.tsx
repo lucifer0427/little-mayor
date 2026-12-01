@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { HERO_PRESETS } from '../game/data';
 import { sfx } from '../game/sound';
 import type { RivalCandidate } from '../game/types';
@@ -23,6 +23,15 @@ export const VotingBooth: React.FC<VotingBoothProps> = ({
   const [step, setStep] = useState<'checkin' | 'booth' | 'dropped'>('checkin');
   const [stampedTarget, setStampedTarget] = useState<number | 'outside' | 'double' | null>(null);
   const [warningMsg, setWarningMsg] = useState<string | null>(null);
+  const dropTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (dropTimerRef.current) {
+        clearTimeout(dropTimerRef.current);
+      }
+    };
+  }, []);
 
   const hero = HERO_PRESETS.find((h) => h.id === heroId) ?? HERO_PRESETS[0];
 
@@ -61,7 +70,10 @@ export const VotingBooth: React.FC<VotingBoothProps> = ({
     if (stampedTarget === null) return;
     sfx.success();
     setStep('dropped');
-    setTimeout(() => {
+    if (dropTimerRef.current) {
+      clearTimeout(dropTimerRef.current);
+    }
+    dropTimerRef.current = setTimeout(() => {
       onCastVote(stampedTarget !== 'outside' && stampedTarget !== 'double');
     }, 900);
   };
@@ -128,35 +140,20 @@ export const VotingBooth: React.FC<VotingBoothProps> = ({
                     <button
                       key={c.ballotNumber}
                       type="button"
+                      className="ballot-row"
                       onClick={() => handleStamp(c.ballotNumber)}
                       style={{
-                        display: 'grid',
-                        gridTemplateColumns: '56px 52px 1fr 84px',
-                        alignItems: 'center',
-                        gap: '0.5rem',
-                        padding: '0.6rem 0.85rem',
-                        borderRadius: '14px',
-                        border: '2px solid #e2d1bc',
                         background: isStamped ? '#fff1f0' : '#fff',
-                        textAlign: 'left',
                       }}
                     >
-                      <span style={{ fontWeight: 900, fontSize: '1.15rem' }}>{c.ballotNumber} 號</span>
-                      <ClayAvatar id={c.id} name={c.name} size={44} avatarUrl={c.avatarUrl} />
-                      <span style={{ fontWeight: 800, fontSize: '1.08rem' }}>
+                      <span className="ballot-num">{c.ballotNumber} 號</span>
+                      <span className="ballot-avatar">
+                        <ClayAvatar id={c.id} name={c.name} size={36} avatarUrl={c.avatarUrl} />
+                      </span>
+                      <span className="ballot-name">
                         {c.name} {c.isPlayer ? '（你）' : ''}
                       </span>
-                      <span
-                        style={{
-                          height: 44,
-                          border: '2px dashed #bca893',
-                          borderRadius: '10px',
-                          display: 'grid',
-                          placeItems: 'center',
-                          fontSize: '1.45rem',
-                          color: '#d9363e',
-                        }}
-                      >
+                      <span className="ballot-stamp">
                         {isStamped ? '💮' : '圈選'}
                       </span>
                     </button>

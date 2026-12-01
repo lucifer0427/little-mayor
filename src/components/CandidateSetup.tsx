@@ -1,7 +1,20 @@
 import React, { useState } from 'react';
 import { HERO_PRESETS, POLICY_ITEMS } from '../game/data';
 import { sfx } from '../game/sound';
+import type { VoterGroup } from '../game/types';
 import { ClayAvatar } from './ClayAvatar';
+
+const HERO_BONUS_LABELS: Record<VoterGroup, string> = {
+  family: '👨‍👩‍👧 親子加成',
+  elder: '👴 長輩加成',
+  youth: '💼 青年加成',
+};
+
+const POLICY_GROUP_LABELS: Record<VoterGroup, string> = {
+  family: '👨‍👩‍👧 親子家庭',
+  elder: '👴 長輩鄉親',
+  youth: '💼 青年上班族',
+};
 
 interface CandidateSetupProps {
   initialHeroId: string;
@@ -93,6 +106,9 @@ export const CandidateSetup: React.FC<CandidateSetupProps> = ({
                   <strong style={{ fontSize: '1.08rem' }}>
                     {hero.defaultName}（{hero.nickname}）
                   </strong>
+                  <span className="clay-pill" style={{ fontSize: '0.76rem', padding: '0.2rem 0.65rem' }}>
+                    {HERO_BONUS_LABELS[hero.bonusGroup]}
+                  </span>
                   <span style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
                     {hero.tagline}
                   </span>
@@ -134,9 +150,25 @@ export const CandidateSetup: React.FC<CandidateSetupProps> = ({
           <h2 style={{ fontSize: '1.15rem', marginBottom: '0.35rem' }}>
             3. 挑選 3 項《選舉公報》核心政見（已選 {selectedPolicies.length}/3）
           </h2>
-          <p style={{ margin: '0 0 0.75rem', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+          <p style={{ margin: '0 0 0.5rem', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
             不同的政見會吸引親子家庭、長輩鄉親或青年上班族的支持喔！
           </p>
+          {selectedPolicies.length >= 3 && (
+            <p
+              role="status"
+              style={{
+                margin: '0 0 0.75rem',
+                padding: '0.5rem 0.85rem',
+                borderRadius: '12px',
+                background: '#fff3de',
+                fontSize: '0.86rem',
+                fontWeight: 700,
+                color: 'var(--clay-orange-dark)',
+              }}
+            >
+              💡 已選滿 3 項政見，再點選新政見會自動替換最早選的一項喔！
+            </p>
+          )}
           <div
             style={{
               display: 'grid',
@@ -173,6 +205,17 @@ export const CandidateSetup: React.FC<CandidateSetupProps> = ({
                   </div>
                   <span style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
                     {policy.summary}
+                  </span>
+                  <span
+                    className="clay-pill"
+                    style={{
+                      alignSelf: 'flex-start',
+                      fontSize: '0.74rem',
+                      padding: '0.18rem 0.6rem',
+                      marginTop: '0.15rem',
+                    }}
+                  >
+                    吸引族群：{POLICY_GROUP_LABELS[policy.targetGroup]}
                   </span>
                 </button>
               );

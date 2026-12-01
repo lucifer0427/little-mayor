@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { renderClayPortrait } from './three/clayPortraitRenderer';
 
 interface ClayAvatarProps {
@@ -21,12 +21,22 @@ export const ClayAvatar: React.FC<ClayAvatarProps> = ({
   size = 88,
   avatarUrl,
 }) => {
-  const generated3DUrl = useMemo(() => {
-    if (IMAGE_AVAILABLE_IDS.has(id)) return null;
-    return renderClayPortrait(id);
-  }, [id]);
+  const [imgFailed, setImgFailed] = useState(false);
+  const [generatedFailed, setGeneratedFailed] = useState(false);
 
-  const src = IMAGE_AVAILABLE_IDS.has(id) ? avatarUrl : generated3DUrl;
+  useEffect(() => {
+    setImgFailed(false);
+    setGeneratedFailed(false);
+  }, [id, avatarUrl]);
+
+  const shouldUseStaticImg = IMAGE_AVAILABLE_IDS.has(id) && Boolean(avatarUrl) && !imgFailed;
+
+  const generated3DUrl = useMemo(() => {
+    if (shouldUseStaticImg) return null;
+    return renderClayPortrait(id);
+  }, [id, shouldUseStaticImg]);
+
+  const src = shouldUseStaticImg ? avatarUrl : generatedFailed ? null : generated3DUrl;
 
   if (src) {
     return (
@@ -35,6 +45,13 @@ export const ClayAvatar: React.FC<ClayAvatarProps> = ({
         alt={name}
         width={size}
         height={size}
+        onError={() => {
+          if (shouldUseStaticImg) {
+            setImgFailed(true);
+          } else {
+            setGeneratedFailed(true);
+          }
+        }}
         style={{
           width: size,
           height: size,
@@ -47,7 +64,7 @@ export const ClayAvatar: React.FC<ClayAvatarProps> = ({
     );
   }
 
-  // Fallback only if WebGL is unavailable
+  // Fallback only if WebGL and static image are unavailable
   return (
     <div
       role="img"

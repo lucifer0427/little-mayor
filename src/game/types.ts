@@ -30,6 +30,12 @@ export interface HeroPreset {
   bonusGroup: VoterGroup;
 }
 
+export interface RivalAction {
+  headline: string;
+  minDelta: number;
+  maxDelta: number;
+}
+
 export interface RivalCandidate {
   id: string;
   name: string;
@@ -38,6 +44,8 @@ export interface RivalCandidate {
   avatarUrl?: string;
   slogan: string;
   approval: number;
+  policies: string[];
+  recentAction?: string;
 }
 
 export interface PolicyItem {
@@ -135,6 +143,7 @@ export interface GameState {
   integrity: number; // 誠信度 0 ~ 100
   rivals: RivalCandidate[];
   visitedToday: LandmarkId[];
+  seenEvents: string[];
   activeLandmark: LandmarkId | null;
   activeEvent: ElectionEvent | null;
   unlockedEncyclopedia: string[];

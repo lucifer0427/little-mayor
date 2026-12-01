@@ -35,29 +35,51 @@ export const VoteCounting: React.FC<VoteCountingProps> = ({
   }, [step]);
 
   const ratio = step / totalSteps;
+  const prevRatio = Math.max(0, step - 1) / totalSteps;
   const allRows = [
     {
       ballotNumber,
       name: `${playerName}（你）`,
       colorHex: hero.colorHex,
+      finalVotes: result.playerVotes,
       shownVotes: Math.round(result.playerVotes * ratio),
+      stepDelta:
+        Math.round(result.playerVotes * ratio) - Math.round(result.playerVotes * prevRatio),
     },
     ...result.rivals.map((r) => ({
       ballotNumber: r.ballotNumber,
       name: r.name,
       colorHex: r.colorHex,
+      finalVotes: r.votes,
       shownVotes: Math.round(r.votes * ratio),
+      stepDelta: Math.round(r.votes * ratio) - Math.round(r.votes * prevRatio),
     })),
   ].sort((a, b) => a.ballotNumber - b.ballotNumber);
 
+  const maxCandidateVotes = Math.max(
+    result.playerVotes,
+    ...result.rivals.map((r) => r.votes),
+    1
+  );
+
   const done = step >= totalSteps;
+
+  const chantText = (() => {
+    if (done) return '🎉 開票完成！';
+    if (step === 0) return '📣 準備公開唱票…';
+    const sortedByDelta = [...allRows].sort((a, b) => b.stepDelta - a.stepDelta);
+    const topDelta = sortedByDelta[0]?.stepDelta ?? 0;
+    const leaders = sortedByDelta.filter((r) => r.stepDelta === topDelta);
+    const chosen = leaders[step % leaders.length] ?? allRows[0];
+    return `「${chosen.ballotNumber} 號 ${chosen.name} 一票！」唱票中…`;
+  })();
 
   return (
     <main className="game-stage" style={{ justifyContent: 'center', alignItems: 'center' }}>
       <div className="clay-card" style={{ maxWidth: 660, width: '100%' }}>
         <span className="clay-pill">📣 即時公開唱票開票中</span>
         <h1 style={{ fontSize: '1.6rem', margin: '0.6rem 0 0.35rem' }}>
-          {done ? '🎉 開票完成！' : `「${((step % 3) + 1)} 號一票！」唱票中…`}
+          {chantText}
         </h1>
         <p style={{ color: 'var(--text-muted)', marginBottom: '1.25rem' }}>
           開票人員正在高舉每一張選票公開唱票，共有 {result.totalVoters} 位市民投票（含無效票{' '}
@@ -66,7 +88,7 @@ export const VoteCounting: React.FC<VoteCountingProps> = ({
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem', marginBottom: '1.5rem' }}>
           {allRows.map((row) => {
-            const pct = Math.min(100, Math.round((row.shownVotes / 550) * 100));
+            const pct = Math.min(100, Math.round((row.shownVotes / maxCandidateVotes) * 100));
             return (
               <div key={row.ballotNumber}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 900, marginBottom: '0.25rem' }}>
@@ -99,8 +121,19 @@ export const VoteCounting: React.FC<VoteCountingProps> = ({
           })}
         </div>
 
-        {done && (
-          <div style={{ textAlign: 'center' }}>
+        <div style={{ textAlign: 'center', display: 'flex', justifyContent: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+          {!done ? (
+            <button
+              type="button"
+              className="clay-btn clay-btn--cream"
+              onClick={() => {
+                sfx.pop();
+                setStep(totalSteps);
+              }}
+            >
+              快轉開票 ⏩
+            </button>
+          ) : (
             <button
               type="button"
               className="clay-btn clay-btn--orange"
@@ -111,8 +144,8 @@ export const VoteCounting: React.FC<VoteCountingProps> = ({
             >
               🏆 查看當選公告與《小小公民證書》 →
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </main>
   );

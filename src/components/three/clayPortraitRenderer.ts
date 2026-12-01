@@ -53,34 +53,36 @@ export function renderClayPortrait(id: string): string | null {
   renderer.toneMappingExposure = 1.08;
 
   const scene = new THREE.Scene();
+  let bumpMap: THREE.CanvasTexture | null = null;
 
-  const bgColors: Record<string, number> = {
-    'hero-green': 0xe6f8ec,
-    'hero-blue': 0xe6f2ff,
-    'hero-pink': 0xffeaf2,
-    'rival-rule': 0xedf2f8,
-  };
-  scene.background = new THREE.Color(bgColors[id] ?? 0xfff5e6);
+  try {
+    const bgColors: Record<string, number> = {
+      'hero-green': 0xe6f8ec,
+      'hero-blue': 0xe6f2ff,
+      'hero-pink': 0xffeaf2,
+      'rival-rule': 0xedf2f8,
+    };
+    scene.background = new THREE.Color(bgColors[id] ?? 0xfff5e6);
 
-  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 30);
-  camera.position.set(0, 0.35, 5.2);
-  camera.lookAt(0, 0.2, 0);
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 30);
+    camera.position.set(0, 0.35, 5.2);
+    camera.lookAt(0, 0.2, 0);
 
-  // Studio 3-point lighting
-  const hemi = new THREE.HemisphereLight(0xfffaf0, 0xd8c3b0, 1.15);
-  scene.add(hemi);
+    // Studio 3-point lighting
+    const hemi = new THREE.HemisphereLight(0xfffaf0, 0xd8c3b0, 1.15);
+    scene.add(hemi);
 
-  const keyLight = new THREE.DirectionalLight(0xfff2de, 1.6);
-  keyLight.position.set(2.8, 3.8, 4.2);
-  keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(512, 512);
-  scene.add(keyLight);
+    const keyLight = new THREE.DirectionalLight(0xfff2de, 1.6);
+    keyLight.position.set(2.8, 3.8, 4.2);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(512, 512);
+    scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0xdbeeff, 0.65);
-  rimLight.position.set(-3.2, 2.2, -2.5);
-  scene.add(rimLight);
+    const rimLight = new THREE.DirectionalLight(0xdbeeff, 0.65);
+    rimLight.position.set(-3.2, 2.2, -2.5);
+    scene.add(rimLight);
 
-  const bumpMap = createClayBumpMap();
+    bumpMap = createClayBumpMap();
   const clay = (color: number, roughness = 0.68) =>
     new THREE.MeshStandardMaterial({
       color,
@@ -336,11 +338,34 @@ export function renderClayPortrait(id: string): string | null {
     }
   }
 
-  scene.add(character);
-  renderer.render(scene, camera);
+    scene.add(character);
+    renderer.render(scene, camera);
 
-  const dataUrl = renderer.domElement.toDataURL('image/png');
-  portraitCache.set(id, dataUrl);
-  renderer.dispose();
-  return dataUrl;
+    const dataUrl = renderer.domElement.toDataURL('image/png');
+    portraitCache.set(id, dataUrl);
+    return dataUrl;
+  } catch {
+    return null;
+  } finally {
+    scene.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) {
+        const mesh = obj as THREE.Mesh;
+        mesh.geometry?.dispose();
+        const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        for (const mat of mats) {
+          if (!mat) continue;
+          const stdMat = mat as THREE.MeshStandardMaterial;
+          stdMat.map?.dispose();
+          stdMat.bumpMap?.dispose();
+          stdMat.roughnessMap?.dispose();
+          stdMat.metalnessMap?.dispose();
+          stdMat.normalMap?.dispose();
+          stdMat.emissiveMap?.dispose();
+          mat.dispose();
+        }
+      }
+    });
+    bumpMap?.dispose();
+    renderer.dispose();
+  }
 }

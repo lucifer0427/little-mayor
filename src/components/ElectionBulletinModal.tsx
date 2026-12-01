@@ -62,6 +62,7 @@ export const ElectionBulletinModal: React.FC<ElectionBulletinModalProps> = ({
       id: hero.id,
       avatarUrl: hero.avatarUrl,
       bio: hero.bio,
+      slogan: hero.tagline,
       policies: playerPolicies.map((p) => `${p.icon} ${p.title}`),
       colorHex: hero.colorHex,
     },
@@ -74,7 +75,8 @@ export const ElectionBulletinModal: React.FC<ElectionBulletinModalProps> = ({
         r.id === 'rival-bun'
           ? '寶島饅頭店創辦人、早市美食推廣協會理事長。'
           : '幸福圖書館志工隊長、交通排隊禮貌大使。',
-      policies: [r.slogan],
+      slogan: r.slogan,
+      policies: r.policies && r.policies.length > 0 ? r.policies : [r.slogan],
       colorHex: r.colorHex,
     })),
   ].sort((a, b) => a.ballotNumber - b.ballotNumber);
@@ -141,6 +143,9 @@ export const ElectionBulletinModal: React.FC<ElectionBulletinModalProps> = ({
 
               <div>
                 <h2 style={{ fontSize: '1.1rem', marginBottom: '0.25rem' }}>{row.name}</h2>
+                <p style={{ margin: '0 0 0.35rem', fontSize: '0.84rem', color: 'var(--clay-orange-dark)', fontWeight: 700 }}>
+                  「{row.slogan}」
+                </p>
                 <p style={{ margin: '0 0 0.45rem', fontSize: '0.84rem', color: 'var(--text-muted)' }}>
                   <strong>經歷：</strong>
                   {row.bio}

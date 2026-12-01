@@ -1,3 +1,4 @@
+import { INITIAL_RIVALS } from './data';
 import type { GameState } from './types';
 
 const SAVE_KEY = 'little-mayor-save-v1';
@@ -29,7 +30,26 @@ export function loadSavedGameState(): GameState | null {
     if (parsed.phase === 'title' || parsed.phase === 'result') {
       return null;
     }
-    return parsed;
+    const rivals =
+      Array.isArray(parsed.rivals) && parsed.rivals.length > 0
+        ? parsed.rivals.map((rival) => {
+            const fallback = INITIAL_RIVALS.find((r) => r.id === rival.id);
+            return {
+              ...rival,
+              policies:
+                Array.isArray(rival.policies) && rival.policies.length > 0
+                  ? rival.policies
+                  : [...(fallback?.policies ?? [])],
+            };
+          })
+        : INITIAL_RIVALS.map((r) => ({ ...r, policies: [...r.policies] }));
+
+    return {
+      ...parsed,
+      seenEvents: Array.isArray(parsed.seenEvents) ? parsed.seenEvents : [],
+      rivals,
+      actionLog: Array.isArray(parsed.actionLog) ? parsed.actionLog : [],
+    };
   } catch {
     return null;
   }
@@ -50,7 +70,9 @@ export function loadUnlockedEncyclopedia(): string[] {
     const raw = window.localStorage.getItem(ENCYCLOPEDIA_KEY);
     if (!raw) return ['bulletin'];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : ['bulletin'];
+    if (!Array.isArray(parsed)) return ['bulletin'];
+    const validIds = parsed.filter((id): id is string => typeof id === 'string');
+    return Array.from(new Set(['bulletin', ...validIds]));
   } catch {
     return ['bulletin'];
   }

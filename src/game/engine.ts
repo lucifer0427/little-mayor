@@ -4,6 +4,7 @@ import {
   INITIAL_RIVALS,
   LANDMARK_EVENTS,
   POLICY_ITEMS,
+  RIVAL_CAMPAIGN_ACTIONS,
 } from './data';
 import type {
   ElectionEvent,
@@ -40,8 +41,9 @@ export function createInitialGameState(): GameState {
     energy: 100,
     money: 20000,
     integrity: 75,
-    rivals: INITIAL_RIVALS.map((r) => ({ ...r })),
+    rivals: INITIAL_RIVALS.map((r) => ({ ...r, policies: [...r.policies] })),
     visitedToday: [],
+    seenEvents: [],
     activeLandmark: null,
     activeEvent: null,
     unlockedEncyclopedia: ['bulletin'],
@@ -101,26 +103,61 @@ export function unlockEncyclopedia(state: GameState, entryId?: string): GameStat
 }
 
 export function simulateRivalsGrowth(state: GameState): GameState {
+  const headlines: string[] = [];
+
   const updatedRivals = state.rivals.map((rival) => {
-    const swing = Math.floor(Math.random() * 5) + 1; // +1 ~ +5%
+    const actions = RIVAL_CAMPAIGN_ACTIONS[rival.id] ?? [];
+    const candidates =
+      actions.length > 1 && rival.recentAction
+        ? actions.filter((a) => a.headline !== rival.recentAction)
+        : actions;
+    const pool = candidates.length > 0 ? candidates : actions;
+
+    if (pool.length > 0) {
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      const swing =
+        Math.floor(Math.random() * (picked.maxDelta - picked.minDelta + 1)) +
+        picked.minDelta;
+      headlines.push(`📰 ${picked.headline}`);
+      return {
+        ...rival,
+        approval: clamp(rival.approval + swing, 10, 75),
+        recentAction: picked.headline,
+      };
+    }
+
+    const fallbackSwing = Math.floor(Math.random() * 4) + 1;
     return {
       ...rival,
-      approval: clamp(rival.approval + swing, 15, 78),
+      approval: clamp(rival.approval + fallbackSwing, 10, 75),
     };
   });
-  return { ...state, rivals: updatedRivals };
+
+  return {
+    ...state,
+    rivals: updatedRivals,
+    actionLog: [...headlines, ...state.actionLog].slice(0, 8),
+  };
 }
 
 export function pickLandmarkEvent(
-  landmarkId: 'temple' | 'school' | 'tv' | 'station' | 'nightmarket'
+  landmarkId: 'temple' | 'school' | 'tv' | 'station' | 'nightmarket',
+  seenEvents: string[] = []
 ): ElectionEvent {
-  const pool = LANDMARK_EVENTS[landmarkId];
+  const allEvents = LANDMARK_EVENTS[landmarkId];
+  const unseen = allEvents.filter((evt) => !seenEvents.includes(evt.id));
+  const pool = unseen.length > 0 ? unseen : allEvents;
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
-export function pickDailyRandomEvent(day: number): ElectionEvent {
-  const idx = (day - 1) % DAILY_RANDOM_EVENTS.length;
-  return DAILY_RANDOM_EVENTS[idx];
+export function pickDailyRandomEvent(
+  day: number,
+  seenEvents: string[] = []
+): ElectionEvent {
+  const unseen = DAILY_RANDOM_EVENTS.filter((evt) => !seenEvents.includes(evt.id));
+  const pool = unseen.length > 0 ? unseen : DAILY_RANDOM_EVENTS;
+  const idx = Math.max(0, day - 1) % pool.length;
+  return pool[idx];
 }
 
 export function assignBallotNumbers(

@@ -1,9 +1,10 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { CandidateSetup } from './components/CandidateSetup';
 import { CivicEncyclopedia } from './components/CivicEncyclopedia';
 import { ClayAvatar } from './components/ClayAvatar';
 import { ElectionBulletinModal } from './components/ElectionBulletinModal';
 import { ElectionEveModal } from './components/ElectionEveModal';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { EventModal } from './components/EventModal';
 import { HudBar } from './components/HudBar';
 import { MarketMinigame } from './components/MarketMinigame';
@@ -42,16 +43,40 @@ const ClayCityCanvas = lazy(() =>
   }))
 );
 
+const ONBOARDING_DISMISSED_KEY = 'little-mayor-onboarding-dismissed';
+
+function loadOnboardingDismissed(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(ONBOARDING_DISMISSED_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
 export function App() {
   const [state, setState] = useState<GameState>(() => ({
     ...createInitialGameState(),
     unlockedEncyclopedia: loadUnlockedEncyclopedia(),
   }));
   const [savedGame, setSavedGame] = useState<GameState | null>(() => loadSavedGameState());
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState<boolean>(() => sfx.muted);
   const [encyclopediaOpen, setEncyclopediaOpen] = useState(false);
   const [bulletinOpen, setBulletinOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [newsExpanded, setNewsExpanded] = useState(false);
+  const [onboardingDismissed, setOnboardingDismissed] = useState<boolean>(() =>
+    loadOnboardingDismissed()
+  );
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (state.phase === 'result') {
@@ -64,25 +89,45 @@ export function App() {
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
-    setTimeout(() => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = setTimeout(() => {
       setToastMsg((prev) => (prev === msg ? null : prev));
     }, 3600);
   };
 
   const toggleMute = () => {
-    sfx.muted = !muted;
-    setMuted(!muted);
+    const sfxCompat = sfx as unknown as { muted: boolean; toggleMute?: () => boolean };
+    const nextMuted =
+      typeof sfxCompat.toggleMute === 'function' ? sfxCompat.toggleMute() : !sfx.muted;
+    if (typeof sfxCompat.toggleMute !== 'function') {
+      sfx.muted = nextMuted;
+    }
+    setMuted(nextMuted);
+  };
+
+  const dismissOnboarding = () => {
+    sfx.pop();
+    setOnboardingDismissed(true);
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem(ONBOARDING_DISMISSED_KEY, 'true');
+      } catch {
+        // Ignore storage errors
+      }
+    }
   };
 
   const advanceAfterAction = (nextState: GameState, logLine: string): GameState => {
     let updated: GameState = {
       ...nextState,
-      actionLog: [logLine, ...nextState.actionLog].slice(0, 5),
+      actionLog: [logLine, ...nextState.actionLog].slice(0, 8),
     };
 
     if (updated.ap <= 0) {
       // Trigger daily random event at end of day
-      const dailyEvt = pickDailyRandomEvent(updated.day);
+      const dailyEvt = pickDailyRandomEvent(updated.day, updated.seenEvents);
       updated = {
         ...updated,
         phase: 'event',
@@ -143,7 +188,7 @@ export function App() {
         id === 'station' ||
         id === 'nightmarket')
     ) {
-      const evt = pickLandmarkEvent(id);
+      const evt = pickLandmarkEvent(id, state.seenEvents);
       setState({ ...next, phase: 'event', activeEvent: evt });
     }
   };
@@ -159,6 +204,13 @@ export function App() {
     let next = applyStatDelta(state, choice.delta);
     next = unlockEncyclopedia(next, choice.unlockEncyclopediaId);
 
+    const resolvedEventId = state.activeEvent?.id;
+    const seenEvents =
+      resolvedEventId && !next.seenEvents.includes(resolvedEventId)
+        ? [...next.seenEvents, resolvedEventId]
+        : next.seenEvents;
+    next = { ...next, seenEvents };
+
     const wasEndOfDayEvent = next.ap <= 0;
     if (wasEndOfDayEvent) {
       next = simulateRivalsGrowth(next);
@@ -168,7 +220,7 @@ export function App() {
           ...next,
           phase: 'eve',
           activeEvent: null,
-          actionLog: [choice.feedback, ...next.actionLog].slice(0, 5),
+          actionLog: [choice.feedback, ...next.actionLog].slice(0, 8),
         });
       } else {
         setState({
@@ -178,7 +230,7 @@ export function App() {
           visitedToday: [],
           phase: 'map',
           activeEvent: null,
-          actionLog: [`📅 第 ${next.day + 1} 天開始！`, choice.feedback, ...next.actionLog].slice(0, 5),
+          actionLog: [`📅 第 ${next.day + 1} 天開始！`, choice.feedback, ...next.actionLog].slice(0, 8),
         });
       }
     } else {
@@ -186,14 +238,14 @@ export function App() {
         ...next,
         phase: 'map',
         activeEvent: null,
-        actionLog: [choice.feedback, ...next.actionLog].slice(0, 5),
+        actionLog: [choice.feedback, ...next.actionLog].slice(0, 8),
       });
     }
   };
 
   const handleEndDayEarly = () => {
     sfx.pop();
-    const dailyEvt = pickDailyRandomEvent(state.day);
+    const dailyEvt = pickDailyRandomEvent(state.day, state.seenEvents);
     setState({
       ...state,
       ap: 0,
@@ -206,6 +258,24 @@ export function App() {
 
   return (
     <div className="app-shell">
+      {state.phase !== 'map' && (
+        <button
+          type="button"
+          className="clay-btn clay-btn--cream global-mute-btn"
+          onClick={toggleMute}
+          aria-label={muted ? '開啟音效' : '關閉音效'}
+          title={muted ? '開啟音效' : '關閉音效'}
+        >
+          {muted ? '🔇' : '🔊'}
+        </button>
+      )}
+
+      {toastMsg && (
+        <div role="status" aria-live="polite" className="clay-card floating-toast">
+          {toastMsg}
+        </div>
+      )}
+
       {state.phase === 'title' && (
         <TitleScreen
           savedGame={savedGame}
@@ -283,39 +353,54 @@ export function App() {
             }}
           />
 
-          {toastMsg && (
-            <div
-              role="status"
-              aria-live="polite"
-              className="clay-card"
-              style={{
-                padding: '0.65rem 1.1rem',
-                background: '#fff3de',
-                fontWeight: 800,
-                textAlign: 'center',
-              }}
-            >
-              {toastMsg}
-            </div>
+          {state.day === 1 && !onboardingDismissed && (
+            <section className="clay-card onboarding-banner" aria-label="新手選戰指引">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem', flexWrap: 'wrap' }}>
+                <div>
+                  <strong style={{ fontSize: '1rem', display: 'block', marginBottom: '0.35rem' }}>
+                    🌟 第 1 天選戰小幫手（3 步驟快速上手）
+                  </strong>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem 1.1rem', fontSize: '0.86rem', fontWeight: 700 }}>
+                    <span>1️⃣ 🎯 行動點數 AP：每天有 2 次拜訪機會</span>
+                    <span>2️⃣ 📊 隨時留意支持度、活力、經費與誠信</span>
+                    <span>3️⃣ 🗺️ 點擊 3D 地標或右側清單出發！</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="clay-btn clay-btn--orange"
+                  style={{ padding: '0.45rem 0.95rem', fontSize: '0.84rem', minHeight: 38 }}
+                  onClick={dismissOnboarding}
+                >
+                  知道了！開始跑行程 ✨
+                </button>
+              </div>
+            </section>
           )}
 
           <main className="map-layout">
-            <Suspense
-              fallback={
-                <div
-                  className="city-viewport"
-                  style={{ display: 'grid', placeItems: 'center', fontWeight: 900 }}
-                >
-                  🏙️ 正在塑形 3D 黏土「寶島幸福市」…
-                </div>
-              }
+            <ErrorBoundary
+              title="3D 城市地圖暫時無法顯示"
+              message="可能是裝置的 3D 繪圖暫時忙線中，你可以改用右側清單模式繼續跑行程！"
+              onFallback={() => showToast('已切換為右側清單模式，一樣可以拜訪所有地點！')}
             >
-              <ClayCityCanvas
-                isNight={state.day === state.maxDays}
-                visitedToday={state.visitedToday}
-                onSelectLandmark={handleSelectLandmark}
-              />
-            </Suspense>
+              <Suspense
+                fallback={
+                  <div
+                    className="city-viewport"
+                    style={{ display: 'grid', placeItems: 'center', fontWeight: 900 }}
+                  >
+                    🏙️ 正在塑形 3D 黏土「寶島幸福市」…
+                  </div>
+                }
+              >
+                <ClayCityCanvas
+                  isNight={state.day === state.maxDays}
+                  visitedToday={state.visitedToday}
+                  onSelectLandmark={handleSelectLandmark}
+                />
+              </Suspense>
+            </ErrorBoundary>
 
             <aside className="side-panel">
               <section className="clay-card">
@@ -383,6 +468,45 @@ export function App() {
                 <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                   親子 {state.support.family}% ・ 長輩 {state.support.elder}% ・ 青年 {state.support.youth}%
                 </div>
+              </section>
+
+              <section className="clay-card">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.45rem' }}>
+                  <h2 style={{ fontSize: '1.02rem' }}>📰 競選日報</h2>
+                  {state.actionLog.length > 3 && (
+                    <button
+                      type="button"
+                      className="clay-btn clay-btn--cream"
+                      style={{ padding: '0.2rem 0.65rem', fontSize: '0.76rem', minHeight: 30 }}
+                      onClick={() => setNewsExpanded((prev) => !prev)}
+                      aria-expanded={newsExpanded}
+                    >
+                      {newsExpanded ? '收合 ▲' : `展開 (${state.actionLog.length}) ▼`}
+                    </button>
+                  )}
+                </div>
+                {state.actionLog.length === 0 ? (
+                  <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+                    選戰剛開始，快去拜訪市民吧！
+                  </p>
+                ) : (
+                  <ul
+                    style={{
+                      margin: 0,
+                      paddingLeft: '1.1rem',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.32rem',
+                      fontSize: '0.82rem',
+                      color: 'var(--text-cocoa)',
+                      fontWeight: 600,
+                    }}
+                  >
+                    {(newsExpanded ? state.actionLog : state.actionLog.slice(0, 3)).map((entry, idx) => (
+                      <li key={`${idx}-${entry}`}>{entry}</li>
+                    ))}
+                  </ul>
+                )}
               </section>
             </aside>
           </main>
@@ -456,10 +580,15 @@ export function App() {
           ballotNumber={state.ballotNumber}
           integrity={state.integrity}
           unlockedCount={state.unlockedEncyclopedia.length}
+          selectedPolicyIds={state.selectedPolicies}
           result={state.result}
           onPlayAgain={() => {
             sfx.pop();
-            setState({ ...createInitialGameState(), phase: 'setup' });
+            setState({
+              ...createInitialGameState(),
+              unlockedEncyclopedia: loadUnlockedEncyclopedia(),
+              phase: 'setup',
+            });
           }}
           onOpenEncyclopedia={() => {
             sfx.pop();

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { sfx } from '../game/sound';
 import { ClaySceneIllustration } from './ClaySceneIllustration';
 
@@ -34,6 +34,8 @@ export const ElectionEveModal: React.FC<ElectionEveModalProps> = ({
   ballotNumber,
   onFinishEve,
 }) => {
+  const [selectedOption, setSelectedOption] = useState<(typeof SPEECH_OPTIONS)[number] | null>(null);
+
   return (
     <main className="game-stage" style={{ justifyContent: 'center', alignItems: 'center' }}>
       <div
@@ -59,27 +61,55 @@ export const ElectionEveModal: React.FC<ElectionEveModalProps> = ({
           {playerName} 發表最後一段演說了！
         </p>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-          {SPEECH_OPTIONS.map((opt) => (
+        {!selectedOption ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            {SPEECH_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                className="clay-btn clay-btn--yellow"
+                style={{
+                  justifyContent: 'flex-start',
+                  textAlign: 'left',
+                  borderRadius: '18px',
+                  padding: '0.95rem 1.15rem',
+                }}
+                onClick={() => {
+                  sfx.fanfare();
+                  setSelectedOption(opt);
+                }}
+              >
+                🎤 {opt.label}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div
+            style={{
+              padding: '1.15rem',
+              borderRadius: '20px',
+              background: 'rgba(255, 255, 255, 0.14)',
+              border: '2px solid rgba(255, 209, 92, 0.55)',
+            }}
+          >
+            <div style={{ fontWeight: 900, fontSize: '1.08rem', color: '#ffd15c', marginBottom: '0.45rem' }}>
+              📣 台下反應：{selectedOption.tone}
+            </div>
+            <p style={{ margin: '0 0 1rem', color: '#e5e7ff', fontSize: '0.94rem' }}>
+              晚上 10 點鐘聲響起，造勢晚會圓滿結束！選民感動度 +{selectedOption.bonus}%，準備迎接明天神聖的投票日！
+            </p>
             <button
-              key={opt.id}
               type="button"
-              className="clay-btn clay-btn--yellow"
-              style={{
-                justifyContent: 'flex-start',
-                textAlign: 'left',
-                borderRadius: '18px',
-                padding: '0.95rem 1.15rem',
-              }}
+              className="clay-btn clay-btn--orange"
               onClick={() => {
-                sfx.fanfare();
-                onFinishEve(opt.bonus);
+                sfx.pop();
+                onFinishEve(selectedOption.bonus);
               }}
             >
-              🎤 {opt.label}
+              明天去投票！🗳️
             </button>
-          ))}
-        </div>
+          </div>
+        )}
       </div>
     </main>
   );
