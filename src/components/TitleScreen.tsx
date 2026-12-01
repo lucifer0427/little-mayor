@@ -1,13 +1,18 @@
 import React from 'react';
 import { HERO_PRESETS } from '../game/data';
+import type { GameState } from '../game/types';
 import { ClayAvatar } from './ClayAvatar';
 
 interface TitleScreenProps {
+  savedGame: GameState | null;
+  onResumeSaved: () => void;
   onStartNew: () => void;
   onOpenEncyclopedia: () => void;
 }
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
+  savedGame,
+  onResumeSaved,
   onStartNew,
   onOpenEncyclopedia,
 }) => {
@@ -74,20 +79,30 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         </p>
 
         <div style={{ display: 'flex', gap: '0.85rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+          {savedGame && (
+            <button
+              type="button"
+              className="clay-btn clay-btn--green"
+              style={{ fontSize: '1.15rem', padding: '0.9rem 2rem' }}
+              onClick={onResumeSaved}
+            >
+              ▶️ 繼續選戰（第 {savedGame.day} 天・{savedGame.playerName}）
+            </button>
+          )}
           <button
             type="button"
             className="clay-btn clay-btn--orange"
-            style={{ fontSize: '1.2rem', padding: '0.9rem 2.2rem' }}
+            style={{ fontSize: '1.15rem', padding: '0.9rem 2rem' }}
             onClick={onStartNew}
           >
-            🚀 登記參選！開始遊戲
+            🚀 {savedGame ? '重新登記參選' : '登記參選！開始遊戲'}
           </button>
           <button
             type="button"
             className="clay-btn clay-btn--yellow"
             onClick={onOpenEncyclopedia}
           >
-            📖 先看《臺灣選舉小百科》
+            📖 《臺灣選舉小百科》
           </button>
         </div>
       </div>

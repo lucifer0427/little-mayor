@@ -25,6 +25,29 @@ export const CivicEncyclopedia: React.FC<CivicEncyclopediaProps> = ({
     }
   }, [open]);
 
+  useEffect(() => {
+    const dlg = dialogRef.current;
+    if (!dlg || 'closedBy' in HTMLDialogElement.prototype) return;
+
+    const outside = (e: PointerEvent) => {
+      const r = dlg.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    const onDown = (e: PointerEvent) => {
+      pressedOutside = outside(e);
+    };
+    const onUp = (e: PointerEvent) => {
+      if (pressedOutside && outside(e)) dlg.close();
+    };
+    dlg.addEventListener('pointerdown', onDown);
+    dlg.addEventListener('pointerup', onUp);
+    return () => {
+      dlg.removeEventListener('pointerdown', onDown);
+      dlg.removeEventListener('pointerup', onUp);
+    };
+  }, []);
+
   return (
     <dialog
       ref={dialogRef}

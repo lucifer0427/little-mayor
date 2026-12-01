@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  applyPoliciesToSupport,
   applyStatDelta,
   assignBallotNumbers,
   calculateApproval,
   canVisitLandmark,
   createInitialGameState,
   generateElectionResults,
+  simulateRivalsGrowth,
 } from './engine';
 
 describe('Little Mayor game engine', () => {
@@ -63,5 +65,24 @@ describe('Little Mayor game engine', () => {
 
     const tiredState = { ...state, energy: 5 };
     expect(canVisitLandmark(tiredState, 'market', 15, 2500).ok).toBe(false);
+  });
+
+  it('applies hero and selected policies bonus to voter support', () => {
+    const support = applyPoliciesToSupport('hero-blue', [
+      'policy-playground',
+      'policy-sidewalk',
+      'policy-bike',
+    ]);
+    expect(support.family).toBeGreaterThan(support.elder);
+    expect(support.youth).toBeGreaterThan(26);
+  });
+
+  it('simulates rival approval growth within safe bounds', () => {
+    const state = createInitialGameState();
+    const next = simulateRivalsGrowth(state);
+    for (let i = 0; i < next.rivals.length; i++) {
+      expect(next.rivals[i].approval).toBeGreaterThanOrEqual(state.rivals[i].approval);
+      expect(next.rivals[i].approval).toBeLessThanOrEqual(78);
+    }
   });
 });

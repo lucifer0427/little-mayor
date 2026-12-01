@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { CandidateSetup } from './components/CandidateSetup';
 import { CivicEncyclopedia } from './components/CivicEncyclopedia';
 import { ClayAvatar } from './components/ClayAvatar';
@@ -9,7 +9,6 @@ import { HudBar } from './components/HudBar';
 import { MarketMinigame } from './components/MarketMinigame';
 import { NumberDrawModal } from './components/NumberDrawModal';
 import { ResultCertificate } from './components/ResultCertificate';
-import { ClayCityCanvas } from './components/three/ClayCityCanvas';
 import { TitleScreen } from './components/TitleScreen';
 import { TruckMinigame } from './components/TruckMinigame';
 import { VoteCounting } from './components/VoteCounting';
@@ -29,14 +28,39 @@ import {
   unlockEncyclopedia,
 } from './game/engine';
 import { sfx } from './game/sound';
+import {
+  clearSavedGameState,
+  loadSavedGameState,
+  loadUnlockedEncyclopedia,
+  saveGameState,
+} from './game/storage';
 import type { ChoiceOption, GameState, LandmarkId, StatDelta } from './game/types';
 
+const ClayCityCanvas = lazy(() =>
+  import('./components/three/ClayCityCanvas').then((m) => ({
+    default: m.ClayCityCanvas,
+  }))
+);
+
 export function App() {
-  const [state, setState] = useState<GameState>(() => createInitialGameState());
+  const [state, setState] = useState<GameState>(() => ({
+    ...createInitialGameState(),
+    unlockedEncyclopedia: loadUnlockedEncyclopedia(),
+  }));
+  const [savedGame, setSavedGame] = useState<GameState | null>(() => loadSavedGameState());
   const [muted, setMuted] = useState(false);
   const [encyclopediaOpen, setEncyclopediaOpen] = useState(false);
   const [bulletinOpen, setBulletinOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (state.phase === 'result') {
+      clearSavedGameState();
+      setSavedGame(null);
+    } else if (state.phase !== 'title') {
+      saveGameState(state);
+    }
+  }, [state]);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -184,9 +208,21 @@ export function App() {
     <div className="app-shell">
       {state.phase === 'title' && (
         <TitleScreen
+          savedGame={savedGame}
+          onResumeSaved={() => {
+            if (!savedGame) return;
+            sfx.pop();
+            setState(savedGame);
+          }}
           onStartNew={() => {
             sfx.pop();
-            setState({ ...createInitialGameState(), phase: 'setup' });
+            clearSavedGameState();
+            setSavedGame(null);
+            setState({
+              ...createInitialGameState(),
+              unlockedEncyclopedia: loadUnlockedEncyclopedia(),
+              phase: 'setup',
+            });
           }}
           onOpenEncyclopedia={() => {
             sfx.pop();
@@ -264,11 +300,22 @@ export function App() {
           )}
 
           <main className="map-layout">
-            <ClayCityCanvas
-              isNight={state.day === state.maxDays}
-              visitedToday={state.visitedToday}
-              onSelectLandmark={handleSelectLandmark}
-            />
+            <Suspense
+              fallback={
+                <div
+                  className="city-viewport"
+                  style={{ display: 'grid', placeItems: 'center', fontWeight: 900 }}
+                >
+                  🏙️ 正在塑形 3D 黏土「寶島幸福市」…
+                </div>
+              }
+            >
+              <ClayCityCanvas
+                isNight={state.day === state.maxDays}
+                visitedToday={state.visitedToday}
+                onSelectLandmark={handleSelectLandmark}
+              />
+            </Suspense>
 
             <aside className="side-panel">
               <section className="clay-card">
