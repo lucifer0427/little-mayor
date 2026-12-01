@@ -111,7 +111,9 @@ export function simulateRivalsGrowth(state: GameState): GameState {
   return { ...state, rivals: updatedRivals };
 }
 
-export function pickLandmarkEvent(landmarkId: 'temple' | 'school' | 'tv'): ElectionEvent {
+export function pickLandmarkEvent(
+  landmarkId: 'temple' | 'school' | 'tv' | 'station' | 'nightmarket'
+): ElectionEvent {
   const pool = LANDMARK_EVENTS[landmarkId];
   return pool[Math.floor(Math.random() * pool.length)];
 }

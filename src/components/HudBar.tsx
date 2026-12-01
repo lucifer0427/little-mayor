@@ -9,6 +9,7 @@ interface HudBarProps {
   muted: boolean;
   onToggleMute: () => void;
   onOpenEncyclopedia: () => void;
+  onOpenBulletin: () => void;
 }
 
 export const HudBar: React.FC<HudBarProps> = ({
@@ -16,6 +17,7 @@ export const HudBar: React.FC<HudBarProps> = ({
   muted,
   onToggleMute,
   onOpenEncyclopedia,
+  onOpenBulletin,
 }) => {
   const hero = HERO_PRESETS.find((h) => h.id === state.heroId) ?? HERO_PRESETS[0];
   const approval = calculateApproval(state.support, state.integrity);
@@ -61,7 +63,15 @@ export const HudBar: React.FC<HudBarProps> = ({
         </span>
       </div>
 
-      <div style={{ display: 'flex', gap: '0.5rem' }}>
+      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+        <button
+          type="button"
+          className="clay-btn clay-btn--blue"
+          style={{ padding: '0.5rem 0.95rem', fontSize: '0.9rem' }}
+          onClick={onOpenBulletin}
+        >
+          📰 選舉公報
+        </button>
         <button
           type="button"
           className="clay-btn clay-btn--yellow"

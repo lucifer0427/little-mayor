@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { sfx } from '../game/sound';
 import type { StatDelta } from '../game/types';
+import { ClaySceneIllustration } from './ClaySceneIllustration';
 
 interface TruckMinigameProps {
   ballotNumber: number;
@@ -77,6 +78,9 @@ export const TruckMinigame: React.FC<TruckMinigameProps> = ({
   return (
     <main className="game-stage" style={{ justifyContent: 'center', alignItems: 'center' }}>
       <div className="clay-card" style={{ maxWidth: 620, width: '100%', textAlign: 'center' }}>
+        <div style={{ marginBottom: '0.75rem' }}>
+          <ClaySceneIllustration kind="street" height={116} />
+        </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
           <h1 style={{ fontSize: '1.45rem' }}>🚐 宣傳車掃街廣播！</h1>
           <span className="clay-pill">⏱️ 剩餘 {timeLeft} 秒</span>

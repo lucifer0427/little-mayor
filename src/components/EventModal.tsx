@@ -1,10 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { sfx } from '../game/sound';
 import type { ChoiceOption, ElectionEvent } from '../game/types';
+import { ClaySceneIllustration, type ClaySceneKind } from './ClaySceneIllustration';
 
 interface EventModalProps {
   event: ElectionEvent | null;
   onResolve: (choice: ChoiceOption) => void;
+}
+
+function getSceneKindForEvent(id: string): ClaySceneKind {
+  if (id.startsWith('temple')) return 'temple';
+  if (id.startsWith('school')) return 'school';
+  if (id.startsWith('tv')) return 'tv';
+  if (id.startsWith('station')) return 'station';
+  if (id.startsWith('nightmarket')) return 'nightmarket';
+  if (id.includes('bribe')) return 'bribe';
+  if (id.includes('fakenews')) return 'fakenews';
+  if (id.includes('rain')) return 'rain';
+  return 'street';
 }
 
 export const EventModal: React.FC<EventModalProps> = ({ event, onResolve }) => {
@@ -37,6 +50,8 @@ export const EventModal: React.FC<EventModalProps> = ({ event, onResolve }) => {
       onCancel={(e) => e.preventDefault()}
     >
       <div className="modal-body">
+        <ClaySceneIllustration kind={getSceneKindForEvent(event.id)} height={132} />
+
         <div>
           <span className="clay-pill">📣 {event.badge}</span>
           <h1 id="event-dialog-title" style={{ fontSize: '1.45rem', marginTop: '0.5rem' }}>

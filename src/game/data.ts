@@ -18,6 +18,7 @@ export const HERO_PRESETS: HeroPreset[] = [
     colorHex: '#FF7E47',
     avatarUrl: `${assetBase}/hero-orange.jpg`,
     tagline: '元氣滿滿，最喜歡和街坊鄰居打招呼！',
+    bio: '幸福國小自治會長、社區跳繩隊隊長、小小志工團發起人。',
     bonusGroup: 'elder',
   },
   {
@@ -27,6 +28,7 @@ export const HERO_PRESETS: HeroPreset[] = [
     colorName: '森林綠',
     colorHex: '#52C47C',
     tagline: '想讓城市到處都有大樹與安全人行道！',
+    bio: '自然科學社社長、校園資源回收小尖兵、城市種樹計畫推廣員。',
     bonusGroup: 'youth',
   },
   {
@@ -36,6 +38,7 @@ export const HERO_PRESETS: HeroPreset[] = [
     colorName: '海洋藍',
     colorHex: '#4DA6FF',
     tagline: '擅長規劃公園遊戲場與圖書館！',
+    bio: '積木創意大賽冠軍、兒童遊戲場設計小顧問、繪本故事小志工。',
     bonusGroup: 'family',
   },
   {
@@ -45,6 +48,7 @@ export const HERO_PRESETS: HeroPreset[] = [
     colorName: '莓果粉',
     colorHex: '#FF77A9',
     tagline: '關心同學營養午餐與長輩照顧站！',
+    bio: '學校營養午餐小委員、社區樂齡共餐小幫手、合唱團副團長。',
     bonusGroup: 'family',
   },
 ];
@@ -168,12 +172,32 @@ export const LANDMARKS: LandmarkInfo[] = [
     id: 'tv',
     name: '市民電視台',
     icon: '📺',
-    shortDesc: '參加電視政見發表會，向全市民清楚說明你的計畫！',
+    shortDesc: '參加三方電視政見辯論會，向全市民清楚說明你的計畫！',
     apCost: 1,
     energyCost: 18,
     moneyCost: 2000,
     kind: 'quiz',
     unlockEncyclopediaId: 'fakenews',
+  },
+  {
+    id: 'station',
+    name: '幸福車站廣場',
+    icon: '🚆',
+    shortDesc: '早晨通勤族與青年聚集地，發送政見小摺頁！',
+    apCost: 1,
+    energyCost: 12,
+    moneyCost: 1500,
+    kind: 'quiz',
+  },
+  {
+    id: 'nightmarket',
+    name: '寶島觀光夜市',
+    icon: '🏮',
+    shortDesc: '晚上最熱鬧！和攤商、逛街親子擊掌拜票！',
+    apCost: 1,
+    energyCost: 14,
+    moneyCost: 2000,
+    kind: 'quiz',
   },
   {
     id: 'hq',
@@ -187,7 +211,10 @@ export const LANDMARKS: LandmarkInfo[] = [
   },
 ];
 
-export const LANDMARK_EVENTS: Record<'temple' | 'school' | 'tv', ElectionEvent[]> = {
+export const LANDMARK_EVENTS: Record<
+  'temple' | 'school' | 'tv' | 'station' | 'nightmarket',
+  ElectionEvent[]
+> = {
   temple: [
     {
       id: 'temple-talk-1',
@@ -274,6 +301,53 @@ export const LANDMARK_EVENTS: Record<'temple' | 'school' | 'tv', ElectionEvent[]
           label: '不甘示弱喊出「那我加碼送全市民免費腳踏車！」',
           feedback: '現場雖然驚呼連連，但大家事後懷疑錢從哪裡來…',
           delta: { elder: 2, integrity: -6 },
+        },
+      ],
+    },
+  ],
+  station: [
+    {
+      id: 'station-1',
+      title: '幸福車站廣場：早安通勤族！',
+      badge: '車站拜票',
+      description:
+        '早上上班上課人潮好多！一位騎微笑單車的哥哥停下來問：「車站前面腳踏車常常停不下，公車轉乘也有點慢，有改善計畫嗎？」',
+      choices: [
+        {
+          id: 'st1-a',
+          label: '增設雙層單車停車架＋公車捷運轉乘優惠！',
+          feedback: '通勤族紛紛比讚：「這真的打中我們每天的痛點！」',
+          delta: { youth: 10, family: 4, integrity: 2 },
+        },
+        {
+          id: 'st1-b',
+          label: '笑著揮揮手發政見小卡，祝大家上班加油！',
+          feedback: '雖然很親切，但大家更想看到具體交通對策。',
+          delta: { youth: 4, elder: 2 },
+        },
+      ],
+    },
+  ],
+  nightmarket: [
+    {
+      id: 'nightmarket-1',
+      title: '寶島觀光夜市：邊逛邊聽民意！',
+      badge: '夜市掃街',
+      description:
+        '夜市霓虹燈閃閃發亮，賣雞排與木瓜牛奶的老闆笑著問：「候選人！很多外地遊客都不知道我們夜市哪裡有廁所和垃圾桶，怎麼辦？」',
+      choices: [
+        {
+          id: 'nm1-a',
+          label: '設計可愛「夜市導覽立牌」＋增加親子友善廁所與回收站！',
+          feedback: '攤商與逛夜市的親子家庭一起歡呼鼓掌！',
+          delta: { family: 7, elder: 6, youth: 4, integrity: 2 },
+        },
+        {
+          id: 'nm1-b',
+          label: '買了十杯木瓜牛奶請現場路人喝拉票！',
+          feedback: '小心！請選民吃喝超過規定金額會有「疑似賄選」疑慮喔！',
+          delta: { elder: 2, integrity: -10, money: -1500 },
+          unlockEncyclopediaId: 'antibuy',
         },
       ],
     },

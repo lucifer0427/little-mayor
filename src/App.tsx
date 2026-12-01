@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CandidateSetup } from './components/CandidateSetup';
 import { CivicEncyclopedia } from './components/CivicEncyclopedia';
 import { ClayAvatar } from './components/ClayAvatar';
+import { ElectionBulletinModal } from './components/ElectionBulletinModal';
 import { ElectionEveModal } from './components/ElectionEveModal';
 import { EventModal } from './components/EventModal';
 import { HudBar } from './components/HudBar';
@@ -34,6 +35,7 @@ export function App() {
   const [state, setState] = useState<GameState>(() => createInitialGameState());
   const [muted, setMuted] = useState(false);
   const [encyclopediaOpen, setEncyclopediaOpen] = useState(false);
+  const [bulletinOpen, setBulletinOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -109,7 +111,14 @@ export function App() {
       return;
     }
 
-    if (info.kind === 'quiz' && (id === 'temple' || id === 'school' || id === 'tv')) {
+    if (
+      info.kind === 'quiz' &&
+      (id === 'temple' ||
+        id === 'school' ||
+        id === 'tv' ||
+        id === 'station' ||
+        id === 'nightmarket')
+    ) {
       const evt = pickLandmarkEvent(id);
       setState({ ...next, phase: 'event', activeEvent: evt });
     }
@@ -231,6 +240,10 @@ export function App() {
             onOpenEncyclopedia={() => {
               sfx.pop();
               setEncyclopediaOpen(true);
+            }}
+            onOpenBulletin={() => {
+              sfx.pop();
+              setBulletinOpen(true);
             }}
           />
 
@@ -414,6 +427,12 @@ export function App() {
         open={encyclopediaOpen}
         unlockedIds={state.unlockedEncyclopedia}
         onClose={() => setEncyclopediaOpen(false)}
+      />
+
+      <ElectionBulletinModal
+        open={bulletinOpen}
+        state={state}
+        onClose={() => setBulletinOpen(false)}
       />
     </div>
   );

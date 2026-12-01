@@ -31,7 +31,7 @@ function createClayBumpTexture(): THREE.CanvasTexture {
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(3, 3);
+  tex.repeat.set(4, 4);
   return tex;
 }
 
@@ -63,7 +63,7 @@ export const ClayCityCanvas: React.FC<ClayCityCanvasProps> = ({
     }
 
     const width = container.clientWidth || 640;
-    const height = container.clientHeight || 420;
+    const height = container.clientHeight || 460;
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
@@ -72,16 +72,16 @@ export const ClayCityCanvas: React.FC<ClayCityCanvasProps> = ({
 
     const scene = new THREE.Scene();
 
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
-    camera.position.set(13, 12, 14);
+    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 140);
+    camera.position.set(19, 17, 21);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
     controls.maxPolarAngle = Math.PI / 2.25;
-    controls.minPolarAngle = Math.PI / 5;
-    controls.minDistance = 10;
-    controls.maxDistance = 24;
+    controls.minPolarAngle = Math.PI / 5.5;
+    controls.minDistance = 13;
+    controls.maxDistance = 36;
     controls.enablePan = false;
 
     const bumpTex = createClayBumpTexture();
@@ -98,38 +98,58 @@ export const ClayCityCanvas: React.FC<ClayCityCanvasProps> = ({
     const hemi = new THREE.HemisphereLight(
       isNight ? 0x8ea6ff : 0xfff8eb,
       isNight ? 0x2a2540 : 0xd9c2a3,
-      isNight ? 0.75 : 1.15
+      isNight ? 0.8 : 1.15
     );
     scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight(isNight ? 0xffd27d : 0xfff3d6, isNight ? 0.85 : 1.45);
-    sun.position.set(10, 18, 10);
+    const sun = new THREE.DirectionalLight(isNight ? 0xffd27d : 0xfff3d6, isNight ? 0.9 : 1.45);
+    sun.position.set(14, 24, 14);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
     sun.shadow.camera.near = 2;
-    sun.shadow.camera.far = 45;
-    sun.shadow.camera.left = -12;
-    sun.shadow.camera.right = 12;
-    sun.shadow.camera.top = 12;
-    sun.shadow.camera.bottom = -12;
+    sun.shadow.camera.far = 65;
+    sun.shadow.camera.left = -20;
+    sun.shadow.camera.right = 20;
+    sun.shadow.camera.top = 20;
+    sun.shadow.camera.bottom = -20;
     scene.add(sun);
 
-    // Base Clay Island
+    // Expanded 28x28 Clay Island
     const island = new THREE.Mesh(
-      new RoundedBoxGeometry(16.5, 1.2, 16.5, 4, 0.45),
-      clayMat(isNight ? 0x4b7856 : 0x7fd88d, 0.8)
+      new RoundedBoxGeometry(28, 1.5, 28, 4, 0.55),
+      clayMat(isNight ? 0x467352 : 0x7fd88d, 0.8)
     );
-    island.position.y = -0.6;
+    island.position.y = -0.75;
     island.receiveShadow = true;
     scene.add(island);
 
-    // Clay Road Loop
+    // Blue Clay River on the East Side + Cute Arch Bridge
+    const river = new THREE.Mesh(
+      new RoundedBoxGeometry(2.6, 0.16, 26, 2, 0.08),
+      clayMat(0x5ec8ff, 0.3)
+    );
+    river.position.set(10.8, 0.02, 0);
+    scene.add(river);
+
+    const bridge = new THREE.Mesh(
+      new RoundedBoxGeometry(3.4, 0.45, 2.2, 3, 0.15),
+      clayMat(0xff9e64)
+    );
+    bridge.position.set(10.8, 0.25, 0);
+    bridge.castShadow = true;
+    scene.add(bridge);
+
+    // Expanded Multi-Block Road Network
     const roadMat = clayMat(0x6b6770, 0.85);
     const roadSegments: Array<[number, number, number, number]> = [
-      [0, -4.5, 10.6, 1.4],
-      [0, 4.5, 10.6, 1.4],
-      [-4.6, 0, 1.4, 9.2],
-      [4.6, 0, 1.4, 9.2],
+      // Outer Ring Road (-8..8)
+      [0, -7.5, 17.6, 1.6],
+      [0, 7.5, 17.6, 1.6],
+      [-8.0, 0, 1.6, 16.4],
+      [8.0, 0, 1.6, 16.4],
+      // Cross Avenues
+      [0, 0, 16.0, 1.3],
+      [0, 0, 1.3, 15.0],
     ];
     for (const [x, z, w, d] of roadSegments) {
       const seg = new THREE.Mesh(new RoundedBoxGeometry(w, 0.14, d, 2, 0.05), roadMat);
@@ -138,39 +158,65 @@ export const ClayCityCanvas: React.FC<ClayCityCanvasProps> = ({
       scene.add(seg);
     }
 
-    // Center Mini Park
-    const parkPond = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.5, 1.6, 0.14, 24),
-      clayMat(0x5ec8ff, 0.35)
-    );
-    parkPond.position.set(0, 0.06, 0);
-    scene.add(parkPond);
+    // Zebra Crosswalk Stripes near Center
+    const stripeMat = clayMat(0xffffff, 0.6);
+    for (let i = -2; i <= 2; i++) {
+      const s1 = new THREE.Mesh(new RoundedBoxGeometry(0.18, 0.04, 0.9, 1, 0.02), stripeMat);
+      s1.position.set(i * 0.32, 0.13, -1.3);
+      scene.add(s1);
+    }
 
+    // Helper: Cute Clay Trees & Surrounding Taiwanese Houses
     const addClayTree = (x: number, z: number, scale = 1) => {
       const tree = new THREE.Group();
       const trunk = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.16 * scale, 0.22 * scale, 0.8 * scale, 10),
+        new THREE.CylinderGeometry(0.18 * scale, 0.24 * scale, 0.85 * scale, 10),
         clayMat(0x8d5b4c)
       );
-      trunk.position.y = 0.4 * scale;
+      trunk.position.y = 0.42 * scale;
       trunk.castShadow = true;
       const crown = new THREE.Mesh(
-        new THREE.SphereGeometry(0.65 * scale, 14, 12),
+        new THREE.SphereGeometry(0.72 * scale, 14, 12),
         clayMat(0x52c47c)
       );
-      crown.position.y = 1.05 * scale;
+      crown.position.y = 1.15 * scale;
       crown.castShadow = true;
       tree.add(trunk, crown);
       tree.position.set(x, 0, z);
       scene.add(tree);
     };
 
-    addClayTree(-1.8, -1.8, 0.9);
-    addClayTree(1.9, -1.5, 1.05);
-    addClayTree(-1.7, 1.8, 1.0);
-    addClayTree(1.8, 1.9, 0.85);
-    addClayTree(-6.7, -6.2, 1.1);
-    addClayTree(6.8, 6.2, 1.15);
+    const addTownhouse = (x: number, z: number, color: number, floors = 2) => {
+      const h = floors * 0.9;
+      const house = new THREE.Group();
+      const body = new THREE.Mesh(new RoundedBoxGeometry(1.5, h, 1.5, 3, 0.14), clayMat(color));
+      body.position.y = h / 2;
+      body.castShadow = true;
+      body.receiveShadow = true;
+      const roof = new THREE.Mesh(new RoundedBoxGeometry(1.65, 0.22, 1.65, 2, 0.08), clayMat(0xd96b52));
+      roof.position.y = h + 0.1;
+      house.add(body, roof);
+      house.position.set(x, 0, z);
+      scene.add(house);
+    };
+
+    // Trees & Residential Neighborhoods
+    addClayTree(-3.5, -3.5, 1.1);
+    addClayTree(3.5, -3.5, 1.0);
+    addClayTree(-3.5, 3.5, 1.0);
+    addClayTree(3.5, 3.5, 1.15);
+    addClayTree(-11.5, -10.5, 1.25);
+    addClayTree(-11.5, 10.5, 1.2);
+    addClayTree(12.6, -9.5, 1.15);
+    addClayTree(12.6, 9.5, 1.2);
+
+    addTownhouse(-4.2, -2.0, 0xfff1d6, 2);
+    addTownhouse(-2.2, -4.0, 0xffd6e0, 3);
+    addTownhouse(4.0, -2.0, 0xdcf4ff, 2);
+    addTownhouse(2.2, 4.0, 0xe8f9ee, 3);
+    addTownhouse(-4.2, 2.0, 0xffe8cc, 2);
+    addTownhouse(12.5, -4.0, 0xfff1d6, 2);
+    addTownhouse(12.5, 4.0, 0xdcf4ff, 3);
 
     // Interactive Landmark Groups
     const interactiveMeshes: THREE.Object3D[] = [];
@@ -195,7 +241,7 @@ export const ClayCityCanvas: React.FC<ClayCityCanvasProps> = ({
       scene.add(group);
 
       const pin = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.36, 1),
+        new THREE.OctahedronGeometry(0.42, 1),
         clayMat(pinColor, 0.4)
       );
       pin.position.set(group.position.x, pinHeight, group.position.z);
@@ -205,107 +251,139 @@ export const ClayCityCanvas: React.FC<ClayCityCanvasProps> = ({
       pinMeshes.push({ id, mesh: pin, baseY: pinHeight });
     };
 
-    // 1. 傳統早市 (Market)
+    // 1. 傳統早市 (Market) - North West
     const market = new THREE.Group();
-    market.position.set(-2.3, 0, -6.4);
-    const mBase = new THREE.Mesh(new RoundedBoxGeometry(2.6, 1.2, 1.9, 3, 0.15), clayMat(0xfff1d6));
-    mBase.position.y = 0.6;
-    const mRoof1 = new THREE.Mesh(new RoundedBoxGeometry(2.9, 0.35, 1.1, 3, 0.1), clayMat(0xff6b57));
-    mRoof1.position.set(0, 1.35, -0.45);
-    const mRoof2 = new THREE.Mesh(new RoundedBoxGeometry(2.9, 0.35, 1.1, 3, 0.1), clayMat(0xffffff));
-    mRoof2.position.set(0, 1.35, 0.45);
+    market.position.set(-4.5, 0, -10.5);
+    const mBase = new THREE.Mesh(new RoundedBoxGeometry(3.0, 1.3, 2.1, 3, 0.16), clayMat(0xfff1d6));
+    mBase.position.y = 0.65;
+    const mRoof1 = new THREE.Mesh(new RoundedBoxGeometry(3.3, 0.38, 1.2, 3, 0.1), clayMat(0xff6b57));
+    mRoof1.position.set(0, 1.45, -0.5);
+    const mRoof2 = new THREE.Mesh(new RoundedBoxGeometry(3.3, 0.38, 1.2, 3, 0.1), clayMat(0xffffff));
+    mRoof2.position.set(0, 1.45, 0.5);
     market.add(mBase, mRoof1, mRoof2);
-    registerLandmark('market', '🥬 傳統早市', market, 0xff7e47, 2.5);
+    registerLandmark('market', '🥬 傳統早市', market, 0xff7e47, 2.7);
 
-    // 2. 媽祖廟口 (Temple)
+    // 2. 媽祖廟口 (Temple) - North East
     const temple = new THREE.Group();
-    temple.position.set(2.5, 0, -6.4);
-    const tBody = new THREE.Mesh(new RoundedBoxGeometry(2.4, 1.4, 2.0, 3, 0.15), clayMat(0xd94f4f));
-    tBody.position.y = 0.7;
-    const tRoof = new THREE.Mesh(new RoundedBoxGeometry(3.1, 0.45, 2.5, 3, 0.18), clayMat(0xffbe3b));
-    tRoof.position.y = 1.6;
-    const tTop = new THREE.Mesh(new RoundedBoxGeometry(1.7, 0.35, 1.3, 3, 0.14), clayMat(0xff9f1c));
-    tTop.position.y = 2.0;
+    temple.position.set(4.5, 0, -10.5);
+    const tBody = new THREE.Mesh(new RoundedBoxGeometry(2.8, 1.5, 2.3, 3, 0.16), clayMat(0xd94f4f));
+    tBody.position.y = 0.75;
+    const tRoof = new THREE.Mesh(new RoundedBoxGeometry(3.5, 0.48, 2.8, 3, 0.18), clayMat(0xffbe3b));
+    tRoof.position.y = 1.7;
+    const tTop = new THREE.Mesh(new RoundedBoxGeometry(1.9, 0.38, 1.5, 3, 0.14), clayMat(0xff9f1c));
+    tTop.position.y = 2.15;
     temple.add(tBody, tRoof, tTop);
-    registerLandmark('temple', '🏯 媽祖廟口', temple, 0xffd15c, 3.0);
+    registerLandmark('temple', '🏯 媽祖廟口', temple, 0xffd15c, 3.2);
 
-    // 3. 幸福國小 (School)
+    // 3. 幸福國小 (School) - West
     const school = new THREE.Group();
-    school.position.set(-6.5, 0, 0);
-    const sBody = new THREE.Mesh(new RoundedBoxGeometry(2.0, 1.5, 3.0, 3, 0.18), clayMat(0xffe07d));
-    sBody.position.y = 0.75;
-    const sRoof = new THREE.Mesh(new RoundedBoxGeometry(2.2, 0.3, 3.2, 3, 0.1), clayMat(0xff7e47));
-    sRoof.position.y = 1.6;
-    const sClock = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.2, 16), clayMat(0xffffff));
+    school.position.set(-10.8, 0, -3.5);
+    const sBody = new THREE.Mesh(new RoundedBoxGeometry(2.3, 1.6, 3.4, 3, 0.18), clayMat(0xffe07d));
+    sBody.position.y = 0.8;
+    const sRoof = new THREE.Mesh(new RoundedBoxGeometry(2.5, 0.32, 3.6, 3, 0.1), clayMat(0xff7e47));
+    sRoof.position.y = 1.7;
+    const sClock = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.2, 16), clayMat(0xffffff));
     sClock.rotation.z = Math.PI / 2;
-    sClock.position.set(1.02, 1.15, 0);
+    sClock.position.set(1.16, 1.2, 0);
     school.add(sBody, sRoof, sClock);
-    registerLandmark('school', '🏫 幸福國小', school, 0x52c47c, 2.7);
+    registerLandmark('school', '🏫 幸福國小', school, 0x52c47c, 2.9);
 
-    // 4. 市民電視台 (TV)
+    // 4. 寶島觀光夜市 (Night Market) - South West
+    const nightMarket = new THREE.Group();
+    nightMarket.position.set(-10.8, 0, 4.0);
+    const nmBase = new THREE.Mesh(new RoundedBoxGeometry(2.6, 0.35, 3.6, 3, 0.14), clayMat(0x4a3b69));
+    nmBase.position.y = 0.18;
+    const nmStall1 = new THREE.Mesh(new RoundedBoxGeometry(1.5, 1.1, 1.3, 3, 0.12), clayMat(0xff5a5f));
+    nmStall1.position.set(0, 0.85, -0.9);
+    const nmStall2 = new THREE.Mesh(new RoundedBoxGeometry(1.5, 1.1, 1.3, 3, 0.12), clayMat(0xffd15c));
+    nmStall2.position.set(0, 0.85, 0.9);
+    nightMarket.add(nmBase, nmStall1, nmStall2);
+    registerLandmark('nightmarket', '🏮 寶島觀光夜市', nightMarket, 0xff5a5f, 2.6);
+
+    // 5. 市民電視台 (TV) - East
     const tv = new THREE.Group();
-    tv.position.set(6.5, 0, 0);
-    const tvBody = new THREE.Mesh(new RoundedBoxGeometry(2.1, 1.7, 2.4, 3, 0.2), clayMat(0x5fa8ff));
-    tvBody.position.y = 0.85;
-    const tvTower = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.18, 1.8, 10), clayMat(0xff5a5f));
-    tvTower.position.set(0, 2.4, 0);
-    const tvBall = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), clayMat(0xffffff));
-    tvBall.position.set(0, 3.3, 0);
+    tv.position.set(6.2, 0, -4.0);
+    const tvBody = new THREE.Mesh(new RoundedBoxGeometry(2.1, 1.8, 2.4, 3, 0.2), clayMat(0x5fa8ff));
+    tvBody.position.y = 0.9;
+    const tvTower = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.2, 2.0, 10), clayMat(0xff5a5f));
+    tvTower.position.set(0, 2.6, 0);
+    const tvBall = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 12), clayMat(0xffffff));
+    tvBall.position.set(0, 3.6, 0);
     tv.add(tvBody, tvTower, tvBall);
-    registerLandmark('tv', '📺 市民電視台', tv, 0x4da6ff, 4.1);
+    registerLandmark('tv', '📺 市民電視台', tv, 0x4da6ff, 4.4);
 
-    // 5. 競選總部 (HQ)
+    // 6. 幸福車站廣場 (Station) - East South
+    const station = new THREE.Group();
+    station.position.set(6.2, 0, 4.0);
+    const stnBody = new THREE.Mesh(new RoundedBoxGeometry(2.4, 1.3, 2.8, 3, 0.18), clayMat(0xffffff));
+    stnBody.position.y = 0.65;
+    const stnRoof = new THREE.Mesh(new RoundedBoxGeometry(2.7, 0.35, 3.1, 3, 0.14), clayMat(0x4da6ff));
+    stnRoof.position.y = 1.45;
+    station.add(stnBody, stnRoof);
+    registerLandmark('station', '🚆 幸福車站廣場', station, 0x4da6ff, 2.7);
+
+    // 7. 競選總部 (HQ) - South West Corner
     const hq = new THREE.Group();
-    hq.position.set(-2.3, 0, 6.4);
-    const hqBody = new THREE.Mesh(new RoundedBoxGeometry(2.5, 1.45, 2.1, 3, 0.2), clayMat(0xff9eb5));
-    hqBody.position.y = 0.72;
-    const hqSign = new THREE.Mesh(new RoundedBoxGeometry(1.7, 0.55, 0.25, 2, 0.1), clayMat(0xfff9f0));
-    hqSign.position.set(0, 1.65, -0.7);
+    hq.position.set(-4.5, 0, 10.5);
+    const hqBody = new THREE.Mesh(new RoundedBoxGeometry(2.8, 1.55, 2.3, 3, 0.2), clayMat(0xff9eb5));
+    hqBody.position.y = 0.78;
+    const hqSign = new THREE.Mesh(new RoundedBoxGeometry(1.9, 0.6, 0.28, 2, 0.1), clayMat(0xfff9f0));
+    hqSign.position.set(0, 1.75, -0.75);
     hq.add(hqBody, hqSign);
-    registerLandmark('hq', '🧋 競選總部', hq, 0xff77a9, 2.8);
+    registerLandmark('hq', '🧋 競選總部', hq, 0xff77a9, 3.0);
 
-    // 6. 大街巷弄宣傳車停靠站 (Street)
+    // 8. 宣傳車掃街停靠站 (Street) - South East Corner
     const streetStation = new THREE.Group();
-    streetStation.position.set(2.5, 0, 6.4);
-    const stBase = new THREE.Mesh(new RoundedBoxGeometry(2.5, 0.35, 1.9, 3, 0.12), clayMat(0xffd15c));
-    stBase.position.y = 0.18;
-    const stArch = new THREE.Mesh(new RoundedBoxGeometry(2.2, 1.4, 0.3, 3, 0.12), clayMat(0x4da6ff));
-    stArch.position.set(0, 0.9, 0);
+    streetStation.position.set(4.5, 0, 10.5);
+    const stBase = new THREE.Mesh(new RoundedBoxGeometry(2.7, 0.38, 2.1, 3, 0.12), clayMat(0xffd15c));
+    stBase.position.y = 0.19;
+    const stArch = new THREE.Mesh(new RoundedBoxGeometry(2.3, 1.5, 0.34, 3, 0.12), clayMat(0x4da6ff));
+    stArch.position.set(0, 0.95, 0);
     streetStation.add(stBase, stArch);
-    registerLandmark('street', '🚐 宣傳車掃街', streetStation, 0x4da6ff, 2.6);
+    registerLandmark('street', '🚐 宣傳車掃街', streetStation, 0x4da6ff, 2.8);
 
-    // Animated 3D Clay Campaign Truck driving around the road loop
+    // Animated 3D Clay Campaign Sound Truck (outer loop)
     const truck = new THREE.Group();
-    const truckBody = new THREE.Mesh(new RoundedBoxGeometry(0.85, 0.55, 1.35, 3, 0.14), clayMat(0xff7e47));
-    truckBody.position.y = 0.38;
+    const truckBody = new THREE.Mesh(new RoundedBoxGeometry(0.95, 0.6, 1.45, 3, 0.14), clayMat(0xff7e47));
+    truckBody.position.y = 0.42;
     truckBody.castShadow = true;
-    const truckCab = new THREE.Mesh(new RoundedBoxGeometry(0.75, 0.4, 0.5, 3, 0.12), clayMat(0xffffff));
-    truckCab.position.set(0, 0.45, 0.45);
-    const speaker = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.38, 12), clayMat(0xffd15c));
+    const truckCab = new THREE.Mesh(new RoundedBoxGeometry(0.82, 0.44, 0.54, 3, 0.12), clayMat(0xffffff));
+    truckCab.position.set(0, 0.48, 0.48);
+    const speaker = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.4, 12), clayMat(0xffd15c));
     speaker.rotation.x = Math.PI / 2;
-    speaker.position.set(0, 0.82, 0.1);
+    speaker.position.set(0, 0.88, 0.1);
     truck.add(truckBody, truckCab, speaker);
     scene.add(truck);
+
+    // Animated 3D Clay Electric City Bus (central avenue)
+    const bus = new THREE.Group();
+    const busBody = new THREE.Mesh(new RoundedBoxGeometry(0.9, 0.65, 1.9, 3, 0.15), clayMat(0x52c47c));
+    busBody.position.y = 0.44;
+    busBody.castShadow = true;
+    bus.add(busBody);
+    scene.add(bus);
 
     // Night Lanterns when isNight
     if (isNight) {
       const lanternPositions: Array<[number, number]> = [
-        [-4.6, -4.5],
-        [4.6, -4.5],
-        [-4.6, 4.5],
-        [4.6, 4.5],
+        [-8.0, -7.5],
+        [8.0, -7.5],
+        [-8.0, 7.5],
+        [8.0, 7.5],
+        [0, -7.5],
+        [0, 7.5],
       ];
       for (const [lx, lz] of lanternPositions) {
         const lantern = new THREE.Mesh(
-          new THREE.SphereGeometry(0.26, 12, 12),
+          new THREE.SphereGeometry(0.32, 12, 12),
           new THREE.MeshBasicMaterial({ color: 0xffc857 })
         );
-        lantern.position.set(lx, 1.5, lz);
+        lantern.position.set(lx, 1.7, lz);
         scene.add(lantern);
       }
     }
 
-    // Raycasting for Click & Hover
+    // Raycasting
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let pointerDownPos = { x: 0, y: 0 };
@@ -328,7 +406,7 @@ export const ClayCityCanvas: React.FC<ClayCityCanvasProps> = ({
 
     const handlePointerUp = (e: PointerEvent) => {
       const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-      if (dist > 8) return; // Was dragging camera
+      if (dist > 8) return;
       const hit = getHitLandmark(e.clientX, e.clientY);
       if (hit?.landmarkId) {
         onSelectRef.current(hit.landmarkId);
@@ -348,14 +426,13 @@ export const ClayCityCanvas: React.FC<ClayCityCanvasProps> = ({
     const handleResize = () => {
       if (!container) return;
       const w = container.clientWidth || 640;
-      const h = container.clientHeight || 420;
+      const h = container.clientHeight || 460;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
     window.addEventListener('resize', handleResize);
 
-    // Animation loop
     let animId = 0;
     const clock = new THREE.Clock();
 
@@ -363,31 +440,36 @@ export const ClayCityCanvas: React.FC<ClayCityCanvasProps> = ({
       animId = requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
 
-      // Truck drives around rectangular loop [-4.6..4.6] x [-4.5..4.5]
-      const loopProgress = (t * 0.11) % 1;
+      // Campaign Truck outer loop [-8..8] x [-7.5..7.5]
+      const loopProgress = (t * 0.09) % 1;
       const side = Math.floor(loopProgress * 4);
       const local = (loopProgress * 4) % 1;
       if (side === 0) {
-        truck.position.set(-4.6 + local * 9.2, 0.1, -4.5);
+        truck.position.set(-8.0 + local * 16.0, 0.1, -7.5);
         truck.rotation.y = Math.PI / 2;
       } else if (side === 1) {
-        truck.position.set(4.6, 0.1, -4.5 + local * 9.0);
+        truck.position.set(8.0, 0.1, -7.5 + local * 15.0);
         truck.rotation.y = 0;
       } else if (side === 2) {
-        truck.position.set(4.6 - local * 9.2, 0.1, 4.5);
+        truck.position.set(8.0 - local * 16.0, 0.1, 7.5);
         truck.rotation.y = -Math.PI / 2;
       } else {
-        truck.position.set(-4.6, 0.1, 4.5 - local * 9.0);
+        truck.position.set(-8.0, 0.1, 7.5 - local * 15.0);
         truck.rotation.y = Math.PI;
       }
       speaker.scale.setScalar(1 + Math.sin(t * 8) * 0.08);
 
-      // Float & dim visited pins
+      // Electric Bus along central avenue
+      const busZ = Math.sin(t * 0.6) * 6.2;
+      bus.position.set(0, 0.1, busZ);
+      bus.rotation.y = Math.cos(t * 0.6) >= 0 ? 0 : Math.PI;
+
+      // Pins
       for (const p of pinMeshes) {
         const visited = visitedRef.current.includes(p.id);
-        p.mesh.position.y = p.baseY + Math.sin(t * 2.6 + p.baseY) * 0.18;
+        p.mesh.position.y = p.baseY + Math.sin(t * 2.6 + p.baseY) * 0.2;
         p.mesh.rotation.y = t * 1.4;
-        p.mesh.scale.setScalar(visited ? 0.55 : 1);
+        p.mesh.scale.setScalar(visited ? 0.52 : 1);
       }
 
       controls.update();
@@ -424,12 +506,12 @@ export const ClayCityCanvas: React.FC<ClayCityCanvasProps> = ({
     <div
       ref={containerRef}
       className={`city-viewport ${isNight ? 'city-viewport--night' : ''}`}
-      aria-label="寶島幸福市 3D 黏土互動地圖，可拖曳旋轉並點擊建築物進行拜票"
+      aria-label="寶島幸福市 3D 黏土互動地圖，可拖曳旋轉並點擊 8 大地標進行拜票"
     >
       <div className="city-overlay-hint">
         {hoveredName
           ? `點擊前往：${hoveredName}`
-          : '🖱️ 拖曳旋轉 3D 黏土城市・點擊屋頂寶石或建築出發拜票'}
+          : '🖱️ 拖曳旋轉・滾輪縮放 3D 黏土城市（8 大地標可點擊）'}
       </div>
     </div>
   );

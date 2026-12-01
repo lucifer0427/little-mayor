@@ -1,5 +1,6 @@
 import React from 'react';
 import { sfx } from '../game/sound';
+import { ClaySceneIllustration } from './ClaySceneIllustration';
 
 interface ElectionEveModalProps {
   playerName: string;
@@ -44,6 +45,9 @@ export const ElectionEveModal: React.FC<ElectionEveModalProps> = ({
           color: '#fff',
         }}
       >
+        <div style={{ marginBottom: '0.85rem' }}>
+          <ClaySceneIllustration kind="eve" height={124} />
+        </div>
         <span className="clay-pill" style={{ background: '#ffd15c', color: '#3d2c2e' }}>
           🌙 Day 6 晚上：選前之夜大造勢
         </span>

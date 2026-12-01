@@ -26,6 +26,7 @@ export interface HeroPreset {
   colorHex: string;
   avatarUrl?: string;
   tagline: string;
+  bio: string;
   bonusGroup: VoterGroup;
 }
 
@@ -54,6 +55,8 @@ export type LandmarkId =
   | 'temple'
   | 'school'
   | 'tv'
+  | 'station'
+  | 'nightmarket'
   | 'hq';
 
 export interface LandmarkInfo {
