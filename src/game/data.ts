@@ -68,6 +68,7 @@ export const INITIAL_RIVALS: RivalCandidate[] = [
     name: '規矩姊',
     ballotNumber: 3,
     colorHex: '#5B8FB9',
+    avatarUrl: `${assetBase}/rival-rule.jpg`,
     slogan: '準時排隊有禮貌，城市整齊一百分！',
     approval: 31,
   },

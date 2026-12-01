@@ -8,7 +8,12 @@ interface ClayAvatarProps {
   avatarUrl?: string;
 }
 
-const IMAGE_AVAILABLE_IDS = new Set(['hero-orange', 'rival-bun']);
+const IMAGE_AVAILABLE_IDS = new Set([
+  'hero-orange',
+  'hero-green',
+  'rival-bun',
+  'rival-rule',
+]);
 
 export const ClayAvatar: React.FC<ClayAvatarProps> = ({
   id,
