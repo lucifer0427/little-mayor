@@ -28,6 +28,7 @@ export const HERO_PRESETS: HeroPreset[] = [
     nickname: '環保小博士',
     colorName: '森林綠',
     colorHex: '#52C47C',
+    avatarUrl: `${assetBase}/hero-green.jpg`,
     tagline: '想讓城市到處都有大樹與安全人行道！',
     bio: '自然科學社社長、校園資源回收小尖兵、城市種樹計畫推廣員。',
     bonusGroup: 'youth',
