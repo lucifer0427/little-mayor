@@ -1,5 +1,5 @@
 import React from 'react';
-import { HERO_PRESETS } from '../game/data';
+import { HERO_PRESETS, INITIAL_RIVALS } from '../game/data';
 import type { GameState } from '../game/types';
 import { ClayAvatar } from './ClayAvatar';
 
@@ -26,13 +26,13 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         paddingBlock: '2rem',
       }}
     >
-      <div className="clay-card" style={{ maxWidth: 680, width: '100%', padding: '2.25rem 1.75rem' }}>
+      <div className="clay-card" style={{ maxWidth: 700, width: '100%', padding: '2.1rem 1.75rem' }}>
         <div
           style={{
             display: 'flex',
             justifyContent: 'center',
             gap: '0.75rem',
-            marginBottom: '1.25rem',
+            marginBottom: '0.85rem',
             flexWrap: 'wrap',
           }}
         >
@@ -48,6 +48,40 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 size={84}
                 avatarUrl={hero.avatarUrl}
               />
+            </div>
+          ))}
+        </div>
+
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            gap: '0.85rem',
+            marginBottom: '1.1rem',
+            flexWrap: 'wrap',
+          }}
+        >
+          <span style={{ fontSize: '0.85rem', fontWeight: 900, color: 'var(--text-muted)' }}>
+            ⚔️ 競選對手：
+          </span>
+          {INITIAL_RIVALS.map((rival) => (
+            <div
+              key={rival.id}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.45rem',
+                padding: '0.35rem 0.75rem',
+                borderRadius: '999px',
+                background: 'var(--bg-cream)',
+                boxShadow: 'inset 0 -2px 4px rgba(193,155,118,0.25)',
+                fontWeight: 800,
+                fontSize: '0.88rem',
+              }}
+            >
+              <ClayAvatar id={rival.id} name={rival.name} size={40} avatarUrl={rival.avatarUrl} />
+              <span>{rival.name}</span>
             </div>
           ))}
         </div>

@@ -456,8 +456,8 @@ export function App() {
                   </div>
                   {state.rivals.map((r) => (
                     <div key={r.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-                        <ClayAvatar id={r.id} name={r.name} size={24} avatarUrl={r.avatarUrl} />
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                        <ClayAvatar id={r.id} name={r.name} size={38} avatarUrl={r.avatarUrl} />
                         {r.ballotNumber} 號 {r.name}
                       </span>
                       <span>{r.approval}%</span>
